@@ -3,8 +3,15 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#0B192C" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-title" content="TGR Encomendas" />
   <title>TGR Encomendas &amp; Mensageria — Condomínio Wonder Morumbi</title>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@700;800&family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet" />
+
   <script src="https://cdn.tailwindcss.com"></script>
   <script>
     tailwind.config = {
@@ -16,86 +23,192 @@
             tech: ['Barlow Condensed', 'Plus Jakarta Sans', 'sans-serif'],
           },
           colors: {
-            tgr: { navy: '#0B192C', navyLight: '#132A4A', cyan: '#00A8E8', cyanDark: '#0088BD', emerald: '#10B981' },
+            tgr: {
+              navy: '#0B192C',
+              navyLight: '#132A4A',
+              cyan: '#00A8E8',
+              cyanDark: '#0088BD',
+              emerald: '#10B981',
+            },
           },
         },
       },
     };
   </script>
+
   <script src="https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js"></script>
   <script src="https://unpkg.com/lucide@latest"></script>
+
   <style>
-    body { font-family: 'Inter', sans-serif; background-color: #f1f5f9; color: #0f172a; -webkit-tap-highlight-color: transparent; }
-    h1, h2, h3, .font-display { font-family: 'Plus Jakarta Sans', 'Inter', sans-serif; }
-    @keyframes fadeIn { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: translateY(0); } }
-    .animate-fade-in { animation: fadeIn 0.22s ease-out forwards; }
+    body {
+      font-family: 'Inter', sans-serif;
+      background-color: #f1f5f9;
+      color: #0f172a;
+      -webkit-tap-highlight-color: transparent;
+    }
+    h1, h2, h3, .font-display {
+      font-family: 'Plus Jakarta Sans', 'Inter', sans-serif;
+    }
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(6px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .animate-fade-in {
+      animation: fadeIn 0.22s ease-out forwards;
+    }
   </style>
 </head>
 <body class="min-h-screen flex flex-col bg-slate-100 text-slate-800 antialiased">
+
+  <!-- CABEÇALHO -->
   <header class="bg-tgr-navy text-white shadow-lg sticky top-0 z-40 border-b border-tgr-cyan/30">
     <div class="max-w-7xl mx-auto px-3 sm:px-6 lg:px-8 py-2.5 sm:py-3">
       <div class="flex items-center justify-between gap-2 sm:gap-3">
         <div class="flex items-center gap-2.5 sm:gap-4 min-w-0 overflow-hidden">
           <div class="flex items-center gap-2 min-w-0 cursor-pointer" onclick="switchMode('morador')">
-            <div class="font-tech font-extrabold text-xl sm:text-2xl tracking-wider leading-none"><span class="text-[#00A8E8]">T</span><span class="text-white">GR</span></div>
-            <div class="font-tech font-bold text-[8px] sm:text-[9px] tracking-[0.12em] text-[#00A8E8] uppercase truncate">ENCOMENDAS &amp; MENSAGERIA</div>
+            <div class="font-tech font-extrabold text-xl sm:text-2xl tracking-wider leading-none">
+              <span class="text-[#00A8E8]">T</span><span class="text-white">GR</span>
+            </div>
+            <div class="font-tech font-bold text-[8px] sm:text-[9px] tracking-[0.12em] text-[#00A8E8] uppercase truncate">
+              ENCOMENDAS &amp; MENSAGERIA
+            </div>
           </div>
           <div class="hidden lg:block h-10 w-px bg-white/20 shrink-0"></div>
           <div class="hidden lg:flex flex-col min-w-0">
-            <span class="text-sm font-display font-bold text-white tracking-tight flex items-center gap-1.5 truncate"><span class="w-2 h-2 rounded-full bg-tgr-emerald inline-block shrink-0"></span>Condomínio Wonder Morumbi</span>
-            <span class="text-xs text-slate-300 font-medium truncate">Torres VIEW, BREEZE &amp; PARK • TGR Sistemas</span>
+            <span class="text-sm font-display font-bold text-white tracking-tight flex items-center gap-1.5 truncate">
+              <span class="w-2 h-2 rounded-full bg-tgr-emerald inline-block shrink-0"></span>
+              Condomínio Wonder Morumbi
+            </span>
+            <span class="text-xs text-slate-300 font-medium truncate">
+              Torres VIEW, BREEZE &amp; PARK • TGR Sistemas
+            </span>
           </div>
         </div>
+
         <div class="flex items-center gap-2 shrink-0">
-          <div id="header-sync-pill" class="hidden md:inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl bg-white/10 text-[11px] font-semibold text-slate-200 border border-white/10"><span class="w-2 h-2 rounded-full bg-amber-400 animate-pulse"></span><span>Conectando...</span></div>
-          <button type="button" onclick="openAuthModal('portaria')" class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-tgr-navyLight hover:bg-white/10 text-white border border-tgr-cyan/40 text-xs font-semibold transition shrink-0"><i data-lucide="shield-check" class="w-4 h-4 text-tgr-cyan"></i><span>Portaria / Mensageria</span></button>
-          <button type="button" onclick="openAuthModal('gestor')" class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-tgr-cyan hover:bg-tgr-cyanDark text-white text-xs font-semibold transition shrink-0"><i data-lucide="layout-dashboard" class="w-4 h-4"></i><span>Gestor</span></button>
+          <div id="header-sync-pill" class="hidden md:inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl bg-white/10 text-[11px] font-semibold text-slate-200 border border-white/10">
+            <span class="w-2 h-2 rounded-full bg-amber-400 animate-pulse"></span>
+            <span>Conectando...</span>
+          </div>
+
+          <button type="button" onclick="openAuthModal('portaria')" class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-tgr-navyLight hover:bg-white/10 text-white border border-tgr-cyan/40 text-xs font-semibold transition shrink-0">
+            <i data-lucide="shield-check" class="w-4 h-4 text-tgr-cyan"></i>
+            <span>Portaria / Mensageria</span>
+          </button>
+
+          <button type="button" onclick="openAuthModal('gestor')" class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-tgr-cyan hover:bg-tgr-cyanDark text-white text-xs font-semibold transition shrink-0">
+            <i data-lucide="layout-dashboard" class="w-4 h-4"></i>
+            <span>Gestor</span>
+          </button>
         </div>
       </div>
     </div>
   </header>
 
   <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 space-y-6">
+
+    <!-- 1. APP TGR ENCOMENDAS (MORADOR COM LOGIN / CRIAR SENHA) -->
     <section id="view-morador" class="animate-fade-in space-y-6">
       <div class="bg-gradient-to-r from-tgr-navy via-tgr-navyLight to-tgr-navy rounded-2xl p-5 sm:p-6 text-white shadow-md border border-tgr-cyan/20">
         <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
           <div>
-            <span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-tgr-cyan/20 text-tgr-cyan text-[11px] font-bold uppercase tracking-wider mb-2"><i data-lucide="package" class="w-3.5 h-3.5"></i>App TGR Encomendas</span>
-            <h1 class="text-xl sm:text-2xl font-display font-extrabold tracking-tight">Acompanhar Encomendas • Wonder Morumbi</h1>
-            <p class="text-xs sm:text-sm text-slate-300 mt-1">Veja quando sua encomenda chega, consulte seu código de retirada e confirme a visualização.</p>
+            <span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-tgr-cyan/20 text-tgr-cyan text-[11px] font-bold uppercase tracking-wider mb-2">
+              <i data-lucide="package" class="w-3.5 h-3.5"></i>
+              App TGR Encomendas
+            </span>
+            <h1 class="text-xl sm:text-2xl font-display font-extrabold tracking-tight">
+              Acompanhar Encomendas • Wonder Morumbi
+            </h1>
+            <p class="text-xs sm:text-sm text-slate-300 mt-1">
+              Entre com sua senha de morador (ou crie seu acesso no primeiro login) para acompanhar suas encomendas.
+            </p>
           </div>
-          <div id="cloud-status-badge" class="self-start sm:self-center inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-white/10 text-xs font-medium text-slate-200 border border-white/10 shrink-0"><span class="w-2 h-2 rounded-full bg-amber-400 animate-pulse"></span>Conectando...</div>
+          <div id="cloud-status-badge" class="self-start sm:self-center inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-white/10 text-xs font-medium text-slate-200 border border-white/10 shrink-0">
+            <span class="w-2 h-2 rounded-full bg-amber-400 animate-pulse"></span>
+            Conectando...
+          </div>
         </div>
       </div>
 
-      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+      <!-- CARTÃO DE LOGIN / CRIAR ACESSO DO MORADOR -->
+      <div id="morador-auth-box" class="bg-white rounded-2xl border border-slate-200 shadow-sm p-5 sm:p-6 space-y-4">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-slate-100 pb-3">
+          <div>
+            <h2 class="text-lg font-display font-bold text-tgr-navy">Acesso do Morador</h2>
+            <p class="text-xs text-slate-500">Se for seu primeiro acesso, escolha seu nome/unidade e crie sua senha. Em caso de esquecimento, peça ao gestor para redefinir.</p>
+          </div>
+          <span id="morador-session-badge" class="text-xs font-bold px-3 py-1 rounded-full bg-amber-50 text-amber-700 border border-amber-200">Não logado</span>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-3">
+          <div>
+            <label for="m-login-select" class="block text-xs font-semibold text-slate-700 uppercase mb-1">Morador / Unidade</label>
+            <select id="m-login-select" onchange="onMoradorSelectChange()" class="w-full px-3 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm">
+              <option value="">Selecione seu cadastro...</option>
+            </select>
+          </div>
+          <div>
+            <label for="m-login-pass" class="block text-xs font-semibold text-slate-700 uppercase mb-1">Sua Senha</label>
+            <input id="m-login-pass" type="password" placeholder="Digite ou crie uma senha (mín. 4)" class="w-full px-3 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm" />
+          </div>
+          <div class="flex items-end gap-2">
+            <button type="button" onclick="entrarOuCriarAcessoMorador()" class="flex-1 py-2.5 px-4 rounded-xl bg-tgr-navy hover:bg-tgr-navyLight text-white text-xs sm:text-sm font-bold">
+              Entrar / Criar Senha
+            </button>
+            <button id="btn-sair-morador" type="button" onclick="sairMorador()" class="hidden py-2.5 px-3 rounded-xl bg-slate-100 text-slate-700 text-xs font-bold">
+              Sair
+            </button>
+          </div>
+        </div>
+        <p id="m-login-hint" class="text-xs text-slate-500"></p>
+      </div>
+
+      <!-- ÁREA DO MORADOR APÓS LOGIN (OU CONSULTA DIRETA POR CÓDIGO DO LINK) -->
+      <div id="morador-painel-encomendas" class="grid grid-cols-1 lg:grid-cols-12 gap-6">
         <div class="lg:col-span-5 bg-white rounded-2xl border border-slate-200 shadow-sm p-5 sm:p-6 space-y-4">
-          <h2 class="text-lg font-display font-bold text-tgr-navy">Acompanhar por Código ou Unidade</h2>
+          <h2 class="text-lg font-display font-bold text-tgr-navy">Consultar Código de Retirada</h2>
           <form id="morador-busca-form" class="space-y-4">
-            <div><label for="m-codigo" class="block text-xs font-semibold text-slate-700 uppercase mb-1">Código de Retirada</label><input id="m-codigo" type="text" placeholder="Ex: WM-4829" class="w-full uppercase px-3.5 py-3 bg-slate-50 border border-slate-200 rounded-xl text-sm font-mono font-bold tracking-wider" /></div>
-            <div class="grid grid-cols-2 gap-3">
-              <div><label for="m-torre" class="block text-xs font-semibold text-slate-700 uppercase mb-1">Torre</label><select id="m-torre" class="w-full px-3 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm"><option value="">Todas...</option><option value="Torre VIEW">Torre VIEW</option><option value="Torre BREEZE">Torre BREEZE</option><option value="Torre PARK">Torre PARK</option></select></div>
-              <div><label for="m-apto" class="block text-xs font-semibold text-slate-700 uppercase mb-1">Apartamento</label><input id="m-apto" type="text" placeholder="Ex: 30" class="w-full px-3 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm" /></div>
+            <div>
+              <label for="m-codigo" class="block text-xs font-semibold text-slate-700 uppercase mb-1">Código de Retirada</label>
+              <input id="m-codigo" type="text" placeholder="Ex: WM-4829" class="w-full uppercase px-3.5 py-3 bg-slate-50 border border-slate-200 rounded-xl text-sm font-mono font-bold tracking-wider" />
             </div>
-            <button type="submit" class="w-full py-3.5 px-5 rounded-xl bg-tgr-navy hover:bg-tgr-navyLight text-white font-display font-bold text-sm transition flex items-center justify-center gap-2"><i data-lucide="search" class="w-4 h-4 text-tgr-cyan"></i>Consultar Minhas Encomendas</button>
+            <button type="submit" class="w-full py-3 px-5 rounded-xl bg-tgr-navy hover:bg-tgr-navyLight text-white font-display font-bold text-sm transition flex items-center justify-center gap-2">
+              <i data-lucide="search" class="w-4 h-4 text-tgr-cyan"></i>
+              Consultar Código
+            </button>
           </form>
         </div>
+
         <div class="lg:col-span-7 bg-white rounded-2xl border border-slate-200 shadow-sm p-5 sm:p-6">
-          <div id="morador-resultado" class="space-y-3 text-center py-8 text-slate-400"><i data-lucide="package-search" class="w-10 h-10 mx-auto text-slate-300"></i><p class="text-sm font-semibold text-slate-600">Nenhuma encomenda consultada</p></div>
+          <div id="morador-resultado" class="space-y-3 text-center py-8 text-slate-400">
+            <i data-lucide="package-search" class="w-10 h-10 mx-auto text-slate-300"></i>
+            <p class="text-sm font-semibold text-slate-600">Faça login ou digite seu código para ver suas encomendas</p>
+          </div>
         </div>
       </div>
     </section>
 
+    <!-- 2. APP PORTARIA & MENSAGERIA -->
     <section id="view-portaria" class="hidden animate-fade-in space-y-6">
       <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-3 sm:p-4 flex flex-wrap items-center justify-between gap-2">
         <div class="flex flex-wrap gap-2">
-          <button id="p-tab-entrada" type="button" onclick="switchPortariaTab('entrada')" class="px-4 py-2.5 rounded-xl text-xs sm:text-sm font-bold bg-tgr-navy text-white flex items-center gap-2"><i data-lucide="package-plus" class="w-4 h-4 text-tgr-cyan"></i><span>Entrada de Mercadoria</span></button>
-          <button id="p-tab-retirada" type="button" onclick="switchPortariaTab('retirada')" class="px-4 py-2.5 rounded-xl text-xs sm:text-sm font-bold text-slate-600 hover:bg-slate-100 flex items-center gap-2"><i data-lucide="package-check" class="w-4 h-4 text-tgr-emerald"></i><span>Retirada de Mercadoria</span></button>
-          <button id="p-tab-auditoria" type="button" onclick="switchPortariaTab('auditoria')" class="px-4 py-2.5 rounded-xl text-xs sm:text-sm font-bold text-slate-600 hover:bg-slate-100 flex items-center gap-2"><i data-lucide="clipboard-list" class="w-4 h-4 text-tgr-cyan"></i><span>Auditoria</span></button>
+          <button id="p-tab-entrada" type="button" onclick="switchPortariaTab('entrada')" class="px-4 py-2.5 rounded-xl text-xs sm:text-sm font-bold bg-tgr-navy text-white flex items-center gap-2">
+            <i data-lucide="package-plus" class="w-4 h-4 text-tgr-cyan"></i>
+            <span>Entrada de Mercadoria</span>
+          </button>
+          <button id="p-tab-retirada" type="button" onclick="switchPortariaTab('retirada')" class="px-4 py-2.5 rounded-xl text-xs sm:text-sm font-bold text-slate-600 hover:bg-slate-100 flex items-center gap-2">
+            <i data-lucide="package-check" class="w-4 h-4 text-tgr-emerald"></i>
+            <span>Retirada de Mercadoria</span>
+          </button>
+          <button id="p-tab-auditoria" type="button" onclick="switchPortariaTab('auditoria')" class="px-4 py-2.5 rounded-xl text-xs sm:text-sm font-bold text-slate-600 hover:bg-slate-100 flex items-center gap-2">
+            <i data-lucide="clipboard-list" class="w-4 h-4 text-tgr-cyan"></i>
+            <span>Auditoria</span>
+          </button>
         </div>
         <span id="active-operator-label" class="text-xs font-semibold text-slate-500">Operador: Mensageria</span>
       </div>
 
+      <!-- ÁREA 1: ENTRADA DE MERCADORIA -->
       <div id="p-sub-entrada" class="grid grid-cols-1 lg:grid-cols-12 gap-6">
         <div class="lg:col-span-5 bg-white rounded-2xl border border-slate-200 shadow-sm p-5 sm:p-6 space-y-4">
           <h2 class="text-lg font-display font-bold text-tgr-navy">1. Escanear / Fotografar Etiqueta</h2>
@@ -141,6 +254,7 @@
         </div>
       </div>
 
+      <!-- ÁREA 2: RETIRADA DE MERCADORIA -->
       <div id="p-sub-retirada" class="hidden grid grid-cols-1 lg:grid-cols-12 gap-6">
         <div class="lg:col-span-6 bg-white rounded-2xl border border-slate-200 shadow-sm p-5 sm:p-6 space-y-4">
           <h2 class="text-lg font-display font-bold text-tgr-navy">Localizar Encomenda para Retirada</h2>
@@ -164,6 +278,7 @@
         </div>
       </div>
 
+      <!-- ÁREA 3: AUDITORIA -->
       <div id="p-sub-auditoria" class="hidden bg-white rounded-2xl border border-slate-200 shadow-sm p-5 sm:p-6 space-y-4">
         <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
           <h2 class="text-lg font-display font-bold text-tgr-navy">Auditoria de Movimentações</h2>
@@ -181,6 +296,7 @@
       </div>
     </section>
 
+    <!-- 3. PAINEL DO GESTOR -->
     <section id="view-gestor" class="hidden animate-fade-in space-y-6">
       <div class="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
         <div class="bg-white rounded-2xl p-4 border border-slate-200 shadow-sm"><span class="text-xs font-semibold text-slate-500 uppercase">Total Encomendas</span><div id="gkpi-total" class="text-2xl font-display font-extrabold text-tgr-navy mt-1">0</div></div>
@@ -188,6 +304,7 @@
         <div class="bg-white rounded-2xl p-4 border border-slate-200 shadow-sm"><span class="text-xs font-semibold text-slate-500 uppercase">Visualizadas</span><div id="gkpi-vistas" class="text-2xl font-display font-extrabold text-tgr-cyan mt-1">0</div></div>
         <div class="bg-white rounded-2xl p-4 border border-slate-200 shadow-sm"><span class="text-xs font-semibold text-slate-500 uppercase">Retiradas</span><div id="gkpi-retiradas" class="text-2xl font-display font-extrabold text-tgr-emerald mt-1">0</div></div>
       </div>
+
       <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
         <div class="lg:col-span-7 bg-white rounded-2xl border border-slate-200 shadow-sm p-5 sm:p-6 space-y-4">
           <h3 class="text-lg font-display font-bold text-tgr-navy">Acompanhamento de Encomendas</h3>
@@ -198,16 +315,33 @@
             </table>
           </div>
         </div>
+
         <div class="lg:col-span-5 space-y-6">
+          <!-- EDITAR / CRIAR USUÁRIOS DA PORTARIA & MENSAGERIA -->
           <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-5 sm:p-6 space-y-3">
-            <h3 class="text-base font-display font-bold text-tgr-navy">Gerenciar Usuários (Portaria / Mensageria)</h3>
+            <h3 class="text-base font-display font-bold text-tgr-navy">Editar / Gerenciar Usuários (Portaria / Mensageria)</h3>
             <div class="grid grid-cols-2 gap-2">
               <input id="new-op-name" type="text" placeholder="Nome do operador" class="px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-xs" />
-              <input id="new-op-pin" type="text" placeholder="PIN (ex: 2026)" class="px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-xs font-mono" />
+              <input id="new-op-pin" type="text" placeholder="PIN (mín. 4)" class="px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-xs font-mono" />
             </div>
             <button type="button" onclick="addOperatorUser()" class="w-full py-2.5 rounded-xl bg-tgr-navy text-white text-xs font-bold">Adicionar Usuário</button>
             <div id="operators-list" class="space-y-1.5 pt-2"></div>
           </div>
+
+          <!-- RECUPERAR / REDEFINIR SENHA DE MORADOR -->
+          <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-5 sm:p-6 space-y-3">
+            <h3 class="text-base font-display font-bold text-tgr-navy">Recuperar Senha de Morador</h3>
+            <p class="text-xs text-slate-500">Defina ou redefina a senha de acesso de um morador caso ele esqueça.</p>
+            <select id="gestor-morador-select" class="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-xs">
+              <option value="">Selecione o morador...</option>
+            </select>
+            <div class="flex gap-2">
+              <input id="gestor-morador-nova-senha" type="text" placeholder="Nova senha (mín. 4)" class="flex-1 px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-xs font-mono" />
+              <button type="button" onclick="resetMoradorSenhaGestor()" class="px-4 py-2 rounded-xl bg-tgr-cyan text-white text-xs font-bold">Redefinir</button>
+            </div>
+          </div>
+
+          <!-- WEBHOOK AUTOMÁTICO -->
           <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-5 sm:p-6 space-y-3">
             <h3 class="text-base font-display font-bold text-tgr-navy">Webhook WhatsApp Automático</h3>
             <div class="flex gap-2">
@@ -253,6 +387,23 @@
   <div id="toast-container" class="fixed bottom-4 right-4 z-50 flex flex-col gap-2 max-w-sm w-[calc(100%-2rem)] pointer-events-none"></div>
 
   <script>
+    // Manifest PWA embutido para permitir instalação como aplicativo
+    (function injectManifest() {
+      const manifest = {
+        name: 'TGR Encomendas — Wonder Morumbi',
+        short_name: 'TGR Encomendas',
+        start_url: '.',
+        display: 'standalone',
+        background_color: '#0B192C',
+        theme_color: '#0B192C',
+      };
+      const blob = new Blob([JSON.stringify(manifest)], { type: 'application/json' });
+      const link = document.createElement('link');
+      link.rel = 'manifest';
+      link.href = URL.createObjectURL(blob);
+      document.head.appendChild(link);
+    })();
+
     const SUPABASE_URL = 'https://oujnukhvssjoanmvsjlu.supabase.co';
     const SUPABASE_ANON_KEY = 'sb_publishable_2CjozbjNwh8j_tHL8rJc8Q_YOVJIdS8';
 
@@ -268,6 +419,8 @@
 
     let residents = [], parcels = [], auditLogs = [];
     let operators = [{ name: 'Mensageria Padrão', pin: '1234' }];
+    let residentPasswords = {}; // { [residentId]: senha }
+    let loggedResident = null;
     let gestorPin = '1234', webhookUrl = '', activeOperator = 'Mensageria Padrão', pendingTargetMode = 'portaria';
     let currentLabelBase64 = '', selectedRetParcel = null, lastCreatedParcel = null, ocrExtractedHints = '';
 
@@ -288,24 +441,16 @@
     function setSyncBadge(state, text) {
       const dot = state === 'ok' ? 'bg-tgr-emerald' : state === 'err' ? 'bg-rose-500' : 'bg-amber-400';
       const html = `<span class="w-2 h-2 rounded-full ${dot}"></span><span>${text}</span>`;
-      ['cloud-status-badge', 'header-sync-pill'].forEach((id) => {
-        const el = document.getElementById(id);
-        if (el) el.innerHTML = html;
-      });
+      ['cloud-status-badge', 'header-sync-pill'].forEach((id) => { const el = document.getElementById(id); if (el) el.innerHTML = html; });
     }
 
     async function registrarAuditoria(tipoEvento, codigo, unidade, moradorNome, detalhes) {
       const now = new Date();
       const entry = {
         id: `aud-${Date.now()}-${Math.floor(Math.random() * 1000)}`,
-        data_hora: now.toLocaleString('pt-BR'),
-        created_at_ms: now.getTime(),
-        tipo_evento: tipoEvento,
-        codigo_retirada: codigo || '—',
-        unidade: unidade || '—',
-        morador_nome: moradorNome || '—',
-        detalhes: detalhes || '',
-        operador: activeOperator,
+        data_hora: now.toLocaleString('pt-BR'), created_at_ms: now.getTime(),
+        tipo_evento: tipoEvento, codigo_retirada: codigo || '—', unidade: unidade || '—',
+        morador_nome: moradorNome || '—', detalhes: detalhes || '', operador: activeOperator,
       };
       auditLogs.unshift(entry);
       renderAuditoria();
@@ -346,7 +491,10 @@
             if (r.key === 'pin' && r.value) gestorPin = r.value;
             if (r.key === 'parcelWebhook') webhookUrl = r.value || '';
             if (r.key === 'operatorsJson' && r.value) {
-              try { const parsed = JSON.parse(r.value); if (Array.isArray(parsed) && parsed.length) operators = parsed; } catch (e) {}
+              try { const p = JSON.parse(r.value); if (Array.isArray(p) && p.length) operators = p; } catch (e) {}
+            }
+            if (r.key === 'residentPasswordsJson' && r.value) {
+              try { const p = JSON.parse(r.value); if (p && typeof p === 'object') residentPasswords = p; } catch (e) {}
             }
           });
           const wh = document.getElementById('gestor-webhook-url');
@@ -357,7 +505,11 @@
 
       try {
         const mor = await sbRest('moradores', { query: 'select=id,unidade,torre,apartamento,nome,telefone,email&limit=2000' });
-        if (Array.isArray(mor)) { residents = mor; renderSuggestedResidents(); }
+        if (Array.isArray(mor)) {
+          residents = mor;
+          populateResidentLoginSelects();
+          renderSuggestedResidents();
+        }
       } catch (e) { errors.push(e.message); }
 
       try {
@@ -370,13 +522,161 @@
         if (Array.isArray(aud)) { auditLogs = aud; renderAuditoria(); }
       } catch (e) {}
 
-      if (errors.length === 0) {
-        setSyncBadge('ok', 'Sincronizado (Supabase)');
-      } else {
-        setSyncBadge('err', errors[0]);
-      }
+      if (errors.length === 0) setSyncBadge('ok', 'Sincronizado (Supabase)');
+      else setSyncBadge('err', errors[0]);
     }
 
+    // LOGIN / CRIAR SENHA DO MORADOR
+    function populateResidentLoginSelects() {
+      const loginSel = document.getElementById('m-login-select');
+      const gestorSel = document.getElementById('gestor-morador-select');
+      const opts = residents.map((r) => `<option value="${escapeHtml(r.id)}">${escapeHtml((r.unidade || '') + ' — ' + (r.nome || ''))}</option>`).join('');
+      if (loginSel) loginSel.innerHTML = '<option value="">Selecione seu cadastro...</option>' + opts;
+      if (gestorSel) gestorSel.innerHTML = '<option value="">Selecione o morador...</option>' + opts;
+    }
+
+    window.onMoradorSelectChange = function () {
+      const id = document.getElementById('m-login-select').value;
+      const hint = document.getElementById('m-login-hint');
+      if (!id) { hint.textContent = ''; return; }
+      hint.textContent = residentPasswords[id]
+        ? 'Senha já cadastrada para este morador. Digite sua senha para entrar.'
+        : 'Primeiro acesso: digite uma senha (mínimo 4 caracteres) para criar seu acesso.';
+    };
+
+    window.entrarOuCriarAcessoMorador = async function () {
+      const id = document.getElementById('m-login-select').value;
+      const pass = document.getElementById('m-login-pass').value.trim();
+      const mor = residents.find((r) => String(r.id) === String(id));
+      if (!mor) { showToast('Selecione seu nome/unidade.', 'warning'); return; }
+      if (pass.length < 4) { showToast('A senha deve ter pelo menos 4 caracteres.', 'warning'); return; }
+
+      if (!residentPasswords[mor.id]) {
+        residentPasswords[mor.id] = pass;
+        try {
+          await sbRest('config', { method: 'POST', query: 'on_conflict=key', body: { key: 'residentPasswordsJson', value: JSON.stringify(residentPasswords) }, prefer: 'resolution=merge-duplicates' });
+        } catch (e) {}
+        showToast('Senha criada com sucesso!', 'success');
+      } else if (residentPasswords[mor.id] !== pass) {
+        showToast('Senha incorreta. Peça ao gestor para redefinir caso tenha esquecido.', 'error');
+        return;
+      }
+
+      loggedResident = mor;
+      document.getElementById('morador-session-badge').textContent = `Logado: ${mor.nome}`;
+      document.getElementById('morador-session-badge').className = 'text-xs font-bold px-3 py-1 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200';
+      document.getElementById('btn-sair-morador').classList.remove('hidden');
+      renderResidentParcelsForLogged();
+    };
+
+    window.sairMorador = function () {
+      loggedResident = null;
+      document.getElementById('m-login-pass').value = '';
+      document.getElementById('morador-session-badge').textContent = 'Não logado';
+      document.getElementById('morador-session-badge').className = 'text-xs font-bold px-3 py-1 rounded-full bg-amber-50 text-amber-700 border border-amber-200';
+      document.getElementById('btn-sair-morador').classList.add('hidden');
+      document.getElementById('morador-resultado').innerHTML = '<p class="text-sm font-semibold text-slate-600">Sessão encerrada.</p>';
+    };
+
+    async function renderResidentParcelsForLogged() {
+      if (!loggedResident) return;
+      const mine = parcels.filter((p) => normalizeStr(p.moradorNome) === normalizeStr(loggedResident.nome) || normalizeStr(p.unidade) === normalizeStr(loggedResident.unidade));
+      const box = document.getElementById('morador-resultado');
+      if (mine.length === 0) {
+        box.innerHTML = `<p class="text-sm text-slate-500">Nenhuma encomenda registrada para <strong>${escapeHtml(loggedResident.unidade)}</strong> no momento.</p>`;
+        return;
+      }
+      for (const item of mine) {
+        if (!item.visualizadoEm) {
+          item.visualizadoEm = new Date().toLocaleString('pt-BR');
+          try { await sbRest('encomendas', { method: 'PATCH', query: `id=eq.${encodeURIComponent(item.id)}`, body: { visualizado_em: item.visualizadoEm } }); } catch (e) {}
+          await registrarAuditoria('Visualização pelo Morador', item.codigoRetirada, item.unidade, item.moradorNome, `App TGR em ${item.visualizadoEm}`);
+        }
+      }
+      renderGestorTable();
+      box.innerHTML = mine.map((p) => `
+        <div class="p-4 rounded-2xl border border-slate-200 bg-slate-50 text-left space-y-1.5">
+          <div class="flex items-center justify-between">
+            <span class="font-mono font-extrabold text-xl text-tgr-navy">${escapeHtml(p.codigoRetirada)}</span>
+            <span class="px-2.5 py-1 rounded-full text-xs font-bold bg-emerald-50 text-emerald-700 border border-emerald-200">${escapeHtml(p.status)}</span>
+          </div>
+          <div class="text-xs text-slate-700"><strong>Unidade:</strong> ${escapeHtml(p.unidade)} • <strong>Transportadora:</strong> ${escapeHtml(p.transportadora || '—')}</div>
+          <div class="text-xs text-slate-500"><strong>Recebido:</strong> ${escapeHtml(p.notificadoEm || '—')}</div>
+        </div>
+      `).join('');
+    }
+
+    // GESTOR EDITANDO OPERADORES & RECUPERANDO SENHA DE MORADOR
+    function renderOperatorsList() {
+      const box = document.getElementById('operators-list'); if (!box) return;
+      box.innerHTML = operators.map((op, idx) => `
+        <div class="flex items-center justify-between gap-2 px-3 py-2 rounded-xl bg-slate-50 border border-slate-200 text-xs">
+          <div class="min-w-0">
+            <div class="font-bold text-tgr-navy truncate">${escapeHtml(op.name)}</div>
+            <div class="font-mono text-slate-500">PIN: ${escapeHtml(op.pin)}</div>
+          </div>
+          <div class="flex items-center gap-1.5 shrink-0">
+            <button type="button" onclick="editOperatorUser(${idx})" class="px-2.5 py-1 rounded-lg bg-sky-100 text-tgr-navy font-bold">Editar</button>
+            ${operators.length > 1 ? `<button type="button" onclick="removeOperatorUser(${idx})" class="px-2 py-1 rounded-lg bg-rose-100 text-rose-700 font-bold">Excluir</button>` : ''}
+          </div>
+        </div>
+      `).join('');
+    }
+
+    async function persistOperators() {
+      try {
+        await sbRest('config', { method: 'POST', query: 'on_conflict=key', body: { key: 'operatorsJson', value: JSON.stringify(operators) }, prefer: 'resolution=merge-duplicates' });
+      } catch (e) {}
+    }
+
+    window.addOperatorUser = async function () {
+      const name = document.getElementById('new-op-name').value.trim(), pin = document.getElementById('new-op-pin').value.trim();
+      if (!name || pin.length < 4) { showToast('Informe nome e PIN (mín. 4 dígitos).', 'warning'); return; }
+      operators.push({ name, pin });
+      renderOperatorsList();
+      await persistOperators();
+      document.getElementById('new-op-name').value = ''; document.getElementById('new-op-pin').value = '';
+      showToast('Usuário adicionado!', 'success');
+    };
+
+    window.editOperatorUser = async function (idx) {
+      const op = operators[idx];
+      if (!op) return;
+      const novoNome = prompt('Editar nome do usuário:', op.name);
+      if (novoNome === null) return;
+      const novoPin = prompt('Editar PIN do usuário (mín. 4 dígitos):', op.pin);
+      if (novoPin === null) return;
+      if (!novoNome.trim() || novoPin.trim().length < 4) {
+        showToast('Nome válido e PIN com mínimo de 4 dígitos.', 'warning');
+        return;
+      }
+      operators[idx] = { name: novoNome.trim(), pin: novoPin.trim() };
+      renderOperatorsList();
+      await persistOperators();
+      showToast('Usuário atualizado!', 'success');
+    };
+
+    window.removeOperatorUser = async function (idx) {
+      if (operators.length <= 1) return;
+      operators.splice(idx, 1);
+      renderOperatorsList();
+      await persistOperators();
+      showToast('Usuário removido.', 'info');
+    };
+
+    window.resetMoradorSenhaGestor = async function () {
+      const id = document.getElementById('gestor-morador-select').value;
+      const nova = document.getElementById('gestor-morador-nova-senha').value.trim();
+      if (!id || nova.length < 4) { showToast('Selecione o morador e informe a nova senha (mín. 4).', 'warning'); return; }
+      residentPasswords[id] = nova;
+      try {
+        await sbRest('config', { method: 'POST', query: 'on_conflict=key', body: { key: 'residentPasswordsJson', value: JSON.stringify(residentPasswords) }, prefer: 'resolution=merge-duplicates' });
+      } catch (e) {}
+      document.getElementById('gestor-morador-nova-senha').value = '';
+      showToast('Senha do morador redefinida!', 'success');
+    };
+
+    // OCR + BUSCA PRECISA + CLIQUE PARA PREENCHER CAMPOS ÚTEIS
     function compressLabelImage(imgElement, maxSide = 900, quality = 0.72) {
       const canvas = document.getElementById('hidden-label-canvas');
       let w = imgElement.naturalWidth || 800, h = imgElement.naturalHeight || 600;
@@ -415,8 +715,7 @@
     }
 
     window.handleLabelPhoto = function (event) {
-      const file = event.target.files[0];
-      if (!file) return;
+      const file = event.target.files[0]; if (!file) return;
       const reader = new FileReader();
       reader.onload = (e) => {
         const img = new Image();
@@ -440,16 +739,13 @@
         };
         img.src = e.target.result;
       };
-      reader.readAsDataURL(file);
-      event.target.value = '';
+      reader.readAsDataURL(file); event.target.value = '';
     };
 
     window.renderSuggestedResidents = function () {
-      const box = document.getElementById('suggested-residents-list');
-      if (!box) return;
+      const box = document.getElementById('suggested-residents-list'); if (!box) return;
       const manualQ = normalizeStr(document.getElementById('manual-resident-filter')?.value || '');
-      const hintRaw = ocrExtractedHints || '';
-      const hintNorm = normalizeStr(hintRaw);
+      const hintRaw = ocrExtractedHints || '', hintNorm = normalizeStr(hintRaw);
       const aptoCandidates = extractCandidateAptos(hintRaw);
       const hintWords = hintNorm.replace(/[^a-z0-9\s]/g, ' ').split(/\s+/).filter((w) => w.length >= 3 && !['apto', 'apartamento', 'bloco', 'torre', 'telefone', 'email', 'outro', 'outra'].includes(w));
 
@@ -473,12 +769,9 @@
           }
         }
         return { r, score };
-      }).filter((item) => item.score >= 25).sort((a, b) => b.score - a.score).slice(0, 15);
+      }).filter((x) => x.score >= 25).sort((a, b) => b.score - a.score).slice(0, 15);
 
-      if (scored.length === 0) {
-        box.innerHTML = '<p class="text-xs text-slate-400">Nenhum morador próximo encontrado. Digite no filtro ao lado para buscar.</p>';
-        return;
-      }
+      if (scored.length === 0) { box.innerHTML = '<p class="text-xs text-slate-400">Nenhum morador próximo. Digite no filtro para buscar.</p>'; return; }
       box.innerHTML = scored.map(({ r, score }) => `
         <button type="button" onclick="selectExactResident('${escapeHtml(r.id)}')" class="w-full text-left p-2.5 rounded-xl bg-slate-50 hover:bg-sky-50 border border-slate-200 hover:border-tgr-cyan transition flex items-center justify-between gap-2">
           <div class="min-w-0"><div class="text-xs font-bold text-tgr-navy truncate">${escapeHtml(r.nome || '—')}</div><div class="text-[11px] text-slate-500 truncate">${escapeHtml(r.unidade || '—')}</div></div>
@@ -488,8 +781,7 @@
     };
 
     window.selectExactResident = function (residentId) {
-      const r = residents.find((x) => String(x.id) === String(residentId));
-      if (!r) return;
+      const r = residents.find((x) => String(x.id) === String(residentId)); if (!r) return;
       if (/view/i.test(r.unidade)) document.getElementById('e-torre').value = 'Torre VIEW';
       else if (/breeze/i.test(r.unidade)) document.getElementById('e-torre').value = 'Torre BREEZE';
       else if (/park/i.test(r.unidade)) document.getElementById('e-torre').value = 'Torre PARK';
@@ -594,20 +886,6 @@
       body.innerHTML = parcels.map((p) => `<tr><td class="py-2.5 px-3 font-mono font-bold text-tgr-navy">${escapeHtml(p.codigoRetirada)}</td><td class="py-2.5 px-3"><strong>${escapeHtml(p.moradorNome)}</strong><div class="text-[11px] text-slate-500">${escapeHtml(p.unidade)}</div></td><td class="py-2.5 px-3">${escapeHtml(p.status)}</td><td class="py-2.5 px-3">${p.assinaturaData ? `<img src="${p.assinaturaData}" alt="Assinatura" class="h-8 bg-slate-50 border rounded" />` : '<span class="text-slate-400">—</span>'}</td></tr>`).join('');
     }
 
-    function renderOperatorsList() {
-      const box = document.getElementById('operators-list'); if (!box) return;
-      box.innerHTML = operators.map((op) => `<div class="flex items-center justify-between px-3 py-2 rounded-xl bg-slate-50 border border-slate-200 text-xs"><span class="font-bold text-tgr-navy">${escapeHtml(op.name)}</span><span class="font-mono text-slate-500">PIN: ${escapeHtml(op.pin)}</span></div>`).join('');
-    }
-
-    window.addOperatorUser = async function () {
-      const name = document.getElementById('new-op-name').value.trim(), pin = document.getElementById('new-op-pin').value.trim();
-      if (!name || pin.length < 4) { showToast('Informe nome e PIN (mín. 4 dígitos).', 'warning'); return; }
-      operators.push({ name, pin }); renderOperatorsList();
-      document.getElementById('new-op-name').value = ''; document.getElementById('new-op-pin').value = '';
-      try { await sbRest('config', { method: 'POST', query: 'on_conflict=key', body: { key: 'operatorsJson', value: JSON.stringify(operators) }, prefer: 'resolution=merge-duplicates' }); } catch (e) {}
-      showToast('Usuário adicionado!', 'success');
-    };
-
     window.saveWebhookUrl = async function () {
       webhookUrl = document.getElementById('gestor-webhook-url').value.trim();
       try { await sbRest('config', { method: 'POST', query: 'on_conflict=key', body: { key: 'parcelWebhook', value: webhookUrl }, prefer: 'resolution=merge-duplicates' }); } catch (e) {}
@@ -616,10 +894,10 @@
 
     document.getElementById('morador-busca-form').addEventListener('submit', async (e) => {
       e.preventDefault();
-      const cod = normalizeStr(document.getElementById('m-codigo').value), torre = normalizeStr(document.getElementById('m-torre').value), apto = normalizeStr(document.getElementById('m-apto').value).replace(/^0+(?=\d)/, '');
-      const foundList = parcels.filter((p) => cod ? normalizeStr(p.codigoRetirada) === cod : ((torre || apto) && (!torre || normalizeStr(p.torre) === torre) && (!apto || normalizeStr(p.apartamento).replace(/^0+(?=\d)/, '') === apto)));
+      const cod = normalizeStr(document.getElementById('m-codigo').value);
+      const foundList = parcels.filter((p) => cod && normalizeStr(p.codigoRetirada) === cod);
       const resBox = document.getElementById('morador-resultado');
-      if (foundList.length === 0) { resBox.innerHTML = '<p class="text-sm font-semibold text-amber-700 text-center">Nenhuma encomenda encontrada.</p>'; return; }
+      if (foundList.length === 0) { resBox.innerHTML = '<p class="text-sm font-semibold text-amber-700 text-center">Nenhuma encomenda encontrada para esse código.</p>'; return; }
       for (const item of foundList) {
         if (!item.visualizadoEm) {
           item.visualizadoEm = new Date().toLocaleString('pt-BR');
@@ -628,7 +906,7 @@
         }
       }
       renderGestorTable();
-      resBox.innerHTML = foundList.map((p) => `<div class="p-4 rounded-2xl border border-slate-200 bg-slate-50 text-left space-y-2"><div class="flex items-center justify-between"><span class="font-mono font-extrabold text-xl text-tgr-navy">${escapeHtml(p.codigoRetirada)}</span><span class="px-2.5 py-1 rounded-full text-xs font-bold bg-emerald-50 text-emerald-700 border border-emerald-200">${escapeHtml(p.status)}</span></div><div class="text-xs text-slate-700"><div><strong>Morador:</strong> ${escapeHtml(p.moradorNome)} • ${escapeHtml(p.unidade)}</div><div><strong>Visualizado em:</strong> ${escapeHtml(p.visualizadoEm || 'Agora')}</div></div></div>`).join('');
+      resBox.innerHTML = foundList.map((p) => `<div class="p-4 rounded-2xl border border-slate-200 bg-slate-50 text-left space-y-1.5"><div class="flex items-center justify-between"><span class="font-mono font-extrabold text-xl text-tgr-navy">${escapeHtml(p.codigoRetirada)}</span><span class="px-2.5 py-1 rounded-full text-xs font-bold bg-emerald-50 text-emerald-700 border border-emerald-200">${escapeHtml(p.status)}</span></div><div class="text-xs text-slate-700"><div><strong>Morador:</strong> ${escapeHtml(p.moradorNome)} • ${escapeHtml(p.unidade)}</div><div><strong>Visualizado em:</strong> ${escapeHtml(p.visualizadoEm || 'Agora')}</div></div></div>`).join('');
     });
 
     window.switchMode = function (mode) { ['morador', 'portaria', 'gestor'].forEach((m) => document.getElementById(`view-${m}`).classList.toggle('hidden', m !== mode)); if (mode === 'gestor') renderGestorTable(); if (mode === 'portaria') renderAuditoria(); if (window.lucide) lucide.createIcons(); };
