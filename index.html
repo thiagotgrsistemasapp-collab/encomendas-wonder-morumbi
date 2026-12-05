@@ -293,4 +293,360 @@
             <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
               <div>
                 <label for="parcel-nome" class="block text-xs font-semibold text-slate-700 uppercase mb-1">Nome do Morador *</label>
-                <input id="parcel-nome" type="text" required placeholder="Nome completo" class="w-full px-3 py-2.5 bg-slate-50 border border-slate-200
+                <input id="parcel-nome" type="text" required placeholder="Nome completo" class="w-full px-3 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm" />
+              </div>
+              <div>
+                <label for="parcel-tel" class="block text-xs font-semibold text-slate-700 uppercase mb-1">WhatsApp / Telefone</label>
+                <input id="parcel-tel" type="text" placeholder="(11) 99999-9999" class="w-full px-3 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm" />
+              </div>
+              <div>
+                <label for="parcel-email" class="block text-xs font-semibold text-slate-700 uppercase mb-1">E-mail</label>
+                <input id="parcel-email" type="email" placeholder="morador@email.com" class="w-full px-3 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm" />
+              </div>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <div>
+                <label for="parcel-tracking" class="block text-xs font-semibold text-slate-700 uppercase mb-1">Código de Rastreio / Nota</label>
+                <input id="parcel-tracking" type="text" placeholder="Opcional" class="w-full px-3 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm font-mono" />
+              </div>
+              <div>
+                <label for="parcel-obs" class="block text-xs font-semibold text-slate-700 uppercase mb-1">Observação / Volume</label>
+                <input id="parcel-obs" type="text" placeholder="Ex: Caixa média, 1 volume" class="w-full px-3 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm" />
+              </div>
+            </div>
+
+            <button
+              id="btn-save-parcel"
+              type="submit"
+              class="w-full py-3.5 px-6 rounded-xl bg-tgr-emerald hover:bg-emerald-600 text-white font-display font-bold text-sm shadow-md transition flex items-center justify-center gap-2"
+            >
+              <i data-lucide="send" class="w-4 h-4"></i>
+              Salvar Entrada &amp; Gerar Código de Retirada
+            </button>
+          </form>
+        </div>
+      </div>
+
+      <!-- SUB-ABA 2: CONTROLE & RETIRADAS -->
+      <div id="staff-sub-lista" class="hidden space-y-5">
+        <div class="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
+          <div class="bg-white rounded-2xl p-4 border border-slate-200 shadow-sm">
+            <span class="text-xs font-semibold text-slate-500 uppercase">Total Encomendas</span>
+            <div id="pkpi-total" class="text-2xl font-display font-extrabold text-tgr-navy mt-1">0</div>
+          </div>
+          <div class="bg-white rounded-2xl p-4 border border-slate-200 shadow-sm">
+            <span class="text-xs font-semibold text-slate-500 uppercase">Aguardando Retirada</span>
+            <div id="pkpi-aguardando" class="text-2xl font-display font-extrabold text-amber-600 mt-1">0</div>
+          </div>
+          <div class="bg-white rounded-2xl p-4 border border-slate-200 shadow-sm">
+            <span class="text-xs font-semibold text-slate-500 uppercase">Visualizadas</span>
+            <div id="pkpi-vistas" class="text-2xl font-display font-extrabold text-tgr-cyan mt-1">0</div>
+          </div>
+          <div class="bg-white rounded-2xl p-4 border border-slate-200 shadow-sm">
+            <span class="text-xs font-semibold text-slate-500 uppercase">Retiradas</span>
+            <div id="pkpi-retiradas" class="text-2xl font-display font-extrabold text-tgr-emerald mt-1">0</div>
+          </div>
+        </div>
+
+        <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-4 flex flex-col sm:flex-row gap-3 justify-between">
+          <input
+            id="parcel-search"
+            type="text"
+            oninput="renderParcelsTable()"
+            placeholder="Buscar por código (ex: WM-4829), apartamento, nome ou rastreio..."
+            class="flex-1 px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm"
+          />
+          <button type="button" onclick="refreshFromSupabase(true)" class="px-4 py-2.5 rounded-xl bg-tgr-navy text-white text-xs sm:text-sm font-bold flex items-center justify-center gap-1.5 shrink-0">
+            <i data-lucide="refresh-cw" class="w-4 h-4 text-tgr-cyan"></i>
+            Atualizar Lista
+          </button>
+        </div>
+
+        <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
+          <div class="overflow-x-auto">
+            <table class="w-full text-left border-collapse">
+              <thead>
+                <tr class="bg-slate-50 border-b border-slate-200 text-[11px] font-bold text-slate-500 uppercase">
+                  <th class="py-3 px-4">Foto</th>
+                  <th class="py-3 px-4">Código</th>
+                  <th class="py-3 px-4">Unidade / Morador</th>
+                  <th class="py-3 px-4">Encomenda</th>
+                  <th class="py-3 px-4">Status &amp; Visualização</th>
+                  <th class="py-3 px-4 text-right">Ações</th>
+                </tr>
+              </thead>
+              <tbody id="parcels-table-body" class="divide-y divide-slate-100 text-sm"></tbody>
+            </table>
+          </div>
+          <div id="parcels-empty" class="py-10 text-center text-xs text-slate-400">Nenhuma encomenda registrada até o momento.</div>
+        </div>
+      </div>
+
+      <!-- SUB-ABA 3: CONFIGURAÇÕES -->
+      <div id="staff-sub-config" class="hidden grid grid-cols-1 md:grid-cols-2 gap-6">
+        <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-5 sm:p-6 space-y-4">
+          <h3 class="text-lg font-display font-bold text-tgr-navy">PIN da Mensageria / Gestão</h3>
+          <p class="text-xs text-slate-500">Usa o mesmo PIN configurado no Supabase (padrão inicial: <code>1234</code>).</p>
+          <div class="flex gap-2">
+            <input id="staff-new-pin" type="password" maxlength="8" placeholder="Novo PIN (4 a 8 dígitos)" class="flex-1 px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm" />
+            <button type="button" onclick="savePinFromStaff()" class="px-4 py-2.5 rounded-xl bg-tgr-navy text-white text-sm font-bold">Salvar PIN</button>
+          </div>
+        </div>
+
+        <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-5 sm:p-6 space-y-4">
+          <h3 class="text-lg font-display font-bold text-tgr-navy">Webhook Automático (Opcional)</h3>
+          <p class="text-xs text-slate-500">Se usar n8n, Make, Z-API ou Evolution API, informe o URL para disparo automático ao salvar a encomenda.</p>
+          <div class="flex gap-2">
+            <input id="staff-webhook-url" type="url" placeholder="https://seu-webhook.com/encomenda" class="flex-1 px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-xs font-mono" />
+            <button type="button" onclick="saveWebhookFromStaff()" class="px-4 py-2.5 rounded-xl bg-tgr-emerald text-white text-sm font-bold">Salvar</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- MODAL DE PIN -->
+  <div id="staff-pin-modal" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4 bg-tgr-navy/75 backdrop-blur-sm">
+    <div class="bg-white rounded-3xl max-w-sm w-full p-6 shadow-2xl border border-slate-200 space-y-4">
+      <h3 class="text-lg font-display font-bold text-center text-tgr-navy">Acesso Mensageria / Gestão</h3>
+      <form id="staff-pin-form" class="space-y-3">
+        <input id="staff-pin-input" type="password" inputmode="numeric" maxlength="8" placeholder="••••" class="w-full text-center tracking-[0.5em] text-xl font-bold py-3 bg-slate-50 border border-slate-300 rounded-xl" />
+        <p id="staff-pin-error" class="hidden text-xs text-rose-600 text-center font-semibold">PIN incorreto.</p>
+        <div class="grid grid-cols-2 gap-2.5">
+          <button type="button" onclick="closeStaffPinModal()" class="py-2.5 rounded-xl bg-slate-100 text-slate-700 text-sm font-semibold">Cancelar</button>
+          <button type="submit" class="py-2.5 rounded-xl bg-tgr-navy text-white text-sm font-bold">Entrar</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- MODAL PÓS-CADASTRO DA ENCOMENDA -->
+  <div id="parcel-created-modal" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4 bg-tgr-navy/75 backdrop-blur-sm">
+    <div class="bg-white rounded-3xl max-w-md w-full p-6 shadow-2xl border border-slate-200 space-y-4">
+      <div class="text-center">
+        <span class="text-xs font-bold uppercase text-tgr-emerald">Encomenda Registrada</span>
+        <div id="created-code-badge" class="text-3xl font-mono font-extrabold text-tgr-navy bg-slate-100 py-3 px-4 rounded-2xl mt-2 tracking-widest"></div>
+        <p id="created-summary-text" class="text-xs text-slate-600 mt-2"></p>
+      </div>
+
+      <div class="space-y-2">
+        <button type="button" onclick="dispatchCreatedParcelWhatsapp()" class="w-full py-3 px-4 rounded-xl bg-tgr-emerald hover:bg-emerald-600 text-white text-sm font-bold flex items-center justify-center gap-2">
+          <i data-lucide="message-circle" class="w-4 h-4"></i>
+          Enviar Aviso no WhatsApp do Morador
+        </button>
+        <button type="button" onclick="dispatchCreatedParcelEmail()" class="w-full py-2.5 px-4 rounded-xl bg-tgr-navy hover:bg-tgr-navyLight text-white text-sm font-bold flex items-center justify-center gap-2">
+          <i data-lucide="mail" class="w-4 h-4 text-tgr-cyan"></i>
+          Enviar Aviso por E-mail
+        </button>
+        <button type="button" onclick="closeCreatedParcelModal()" class="w-full py-2.5 px-4 rounded-xl bg-slate-100 text-slate-700 text-xs font-bold">
+          Fechar e Continuar
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL AMPLIAR FOTO DA ETIQUETA -->
+  <div id="label-zoom-modal" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4 bg-tgr-navy/80 backdrop-blur-sm" onclick="this.classList.add('hidden')">
+    <img id="label-zoom-img" src="" alt="Etiqueta ampliada" class="max-h-[85vh] max-w-full rounded-2xl shadow-2xl border-2 border-white" />
+  </div>
+
+  <div id="toast-container" class="fixed bottom-4 right-4 z-50 flex flex-col gap-2 max-w-sm w-[calc(100%-2rem)] pointer-events-none"></div>
+
+  <script>
+    const SUPABASE_URL = 'https://oujnukhvssjoanmvsjlu.supabase.co';
+    const SUPABASE_ANON_KEY = 'sb_publishable_2CjozbjNwh8j_tHL8rJc8Q_YOVJIdS8';
+
+    function getSupabaseClient() {
+      if (window.supabase && typeof window.supabase.createClient === 'function') {
+        return window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+      }
+      return null;
+    }
+
+    const sb = getSupabaseClient();
+
+    let residents = [];
+    let parcels = [];
+    let currentPin = '1234';
+    let customLogo = '';
+    let webhookUrl = '';
+    let currentLabelBase64 = '';
+    let lastCreatedParcel = null;
+    let isStaffAuth = false;
+
+    function getOfficialLogoHtml() {
+      if (customLogo) {
+        return `<img src="${customLogo}" alt="Logo TGR" class="h-10 sm:h-11 w-auto max-w-[190px] object-contain" />`;
+      }
+      return `
+        <div class="flex items-center gap-2 min-w-0">
+          <div class="font-tech font-extrabold text-xl sm:text-2xl tracking-wider leading-none">
+            <span class="text-[#00A8E8]">T</span><span class="text-white">GR</span>
+          </div>
+          <div class="font-tech font-bold text-[8px] sm:text-[9px] tracking-[0.12em] text-[#00A8E8] uppercase truncate">
+            SISTEMA DE SEGURANÇA ELETRÔNICA
+          </div>
+        </div>
+      `;
+    }
+
+    function setSyncBadge(mode, text) {
+      const color = mode === 'cloud' ? 'bg-tgr-emerald' : 'bg-amber-400';
+      const html = `<span class="w-2 h-2 rounded-full ${color}"></span><span>${text}</span>`;
+      const b1 = document.getElementById('cloud-status-badge');
+      const b2 = document.getElementById('header-sync-pill');
+      if (b1) b1.innerHTML = html;
+      if (b2) b2.innerHTML = html;
+    }
+
+    function normalizeStr(s) {
+      return String(s || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().trim();
+    }
+
+    function digitsOnly(s) {
+      return String(s || '').replace(/\D/g, '');
+    }
+
+    function escapeHtml(s) {
+      return String(s || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+    }
+
+    function showToast(msg, type = 'info') {
+      const c = document.getElementById('toast-container');
+      const el = document.createElement('div');
+      const border = type === 'success' ? 'border-tgr-emerald' : type === 'error' ? 'border-rose-500' : 'border-tgr-cyan';
+      el.className = `pointer-events-auto px-4 py-3 rounded-xl shadow-xl bg-tgr-navy text-white border-l-4 ${border} text-xs sm:text-sm font-medium animate-fade-in`;
+      el.textContent = msg;
+      c.appendChild(el);
+      setTimeout(() => { el.style.opacity = '0'; setTimeout(() => el.remove(), 250); }, 3500);
+    }
+
+    function parcelFromRow(row) {
+      return {
+        id: row.id,
+        codigoRetirada: row.codigo_retirada,
+        moradorId: row.morador_id || '',
+        unidade: row.unidade || '',
+        torre: row.torre || '',
+        apartamento: row.apartamento || '',
+        moradorNome: row.morador_nome || '',
+        moradorTelefone: row.morador_telefone || '',
+        moradorEmail: row.morador_email || '',
+        transportadora: row.transportadora || '',
+        codigoRastreio: row.codigo_rastreio || '',
+        observacao: row.observacao || '',
+        fotoEtiqueta: row.foto_etiqueta || '',
+        status: row.status || 'Aguardando Retirada',
+        notificadoEm: row.notificado_em || '',
+        visualizadoEm: row.visualizado_em || '',
+        retiradoEm: row.retirado_em || '',
+        retiradoPor: row.retirado_por || '',
+        createdAtMs: Number(row.created_at_ms || 0),
+      };
+    }
+
+    function parcelToRow(p) {
+      return {
+        id: p.id,
+        codigo_retirada: p.codigoRetirada,
+        morador_id: p.moradorId || '',
+        unidade: p.unidade || '',
+        torre: p.torre || '',
+        apartamento: p.apartamento || '',
+        morador_nome: p.moradorNome || '',
+        morador_telefone: p.moradorTelefone || '',
+        morador_email: p.moradorEmail || '',
+        transportadora: p.transportadora || '',
+        codigo_rastreio: p.codigoRastreio || '',
+        observacao: p.observacao || '',
+        foto_etiqueta: p.fotoEtiqueta || '',
+        status: p.status || 'Aguardando Retirada',
+        notificado_em: p.notificadoEm || '',
+        visualizado_em: p.visualizadoEm || '',
+        retirado_em: p.retiradoEm || '',
+        retirado_por: p.retiradoPor || '',
+        created_at_ms: p.createdAtMs || Date.now(),
+      };
+    }
+
+    window.refreshFromSupabase = async function (manual = false) {
+      if (!sb) {
+        setSyncBadge('offline', 'Cliente Supabase indisponível');
+        return;
+      }
+      try {
+        const { data: cfg } = await sb.from('config').select('*');
+        if (Array.isArray(cfg)) {
+          cfg.forEach((r) => {
+            if (r.key === 'pin' && r.value) currentPin = r.value;
+            if (r.key === 'customLogo') customLogo = r.value || '';
+            if (r.key === 'parcelWebhook') webhookUrl = r.value || '';
+          });
+          document.getElementById('header-logo-container').innerHTML = getOfficialLogoHtml();
+          const wh = document.getElementById('staff-webhook-url');
+          if (wh) wh.value = webhookUrl;
+        }
+
+        const { data: mor } = await sb.from('moradores').select('*').limit(2000);
+        if (Array.isArray(mor)) {
+          residents = mor;
+          populateResidentDropdown();
+        }
+
+        const { data: enc, error: encErr } = await sb.from('encomendas').select('*').order('created_at_ms', { ascending: false });
+        if (!encErr && Array.isArray(enc)) {
+          parcels = enc.map(parcelFromRow);
+          renderParcelsTable();
+        }
+
+        setSyncBadge('cloud', 'Sincronizado (Supabase)');
+        if (manual) showToast('Dados sincronizados com o Supabase!', 'success');
+      } catch (e) {
+        console.warn(e);
+        setSyncBadge('offline', 'Erro de conexão');
+      }
+    };
+
+    function populateResidentDropdown() {
+      const sel = document.getElementById('parcel-resident-select');
+      if (!sel) return;
+      const options = residents.map((r) => {
+        const label = `${r.unidade || ''} — ${r.nome || ''}`.trim();
+        return `<option value="${escapeHtml(r.id)}">${escapeHtml(label)}</option>`;
+      });
+      sel.innerHTML = '<option value="">Selecionar morador na base ou preencher manualmente...</option>' + options.join('');
+    }
+
+    window.autoMatchResident = function () {
+      const torre = normalizeStr(document.getElementById('parcel-torre').value);
+      const apto = normalizeStr(document.getElementById('parcel-apto').value).replace(/^0+(?=\d)/, '');
+      if (!apto) return;
+
+      const found = residents.find((r) => {
+        const u = normalizeStr(r.unidade);
+        const rApto = normalizeStr(r.apartamento).replace(/^0+(?=\d)/, '');
+        const torreMatch = !torre || u.includes(torre);
+        const aptoMatch = rApto === apto || new RegExp(`(?:apto|apartamento|ap)\\s*[-:]?\\s*0*${apto}\\b`).test(u);
+        return torreMatch && aptoMatch;
+      });
+
+      if (found) {
+        document.getElementById('parcel-resident-select').value = found.id;
+        if (!document.getElementById('parcel-nome').value) document.getElementById('parcel-nome').value = found.nome || '';
+        if (!document.getElementById('parcel-tel').value) document.getElementById('parcel-tel').value = found.telefone || '';
+        if (!document.getElementById('parcel-email').value) document.getElementById('parcel-email').value = found.email || '';
+      }
+    };
+
+    window.onResidentDropdownChange = function () {
+      const id = document.getElementById('parcel-resident-select').value;
+      const found = residents.find((r) => String(r.id) === String(id));
+      if (!found) return;
+      document.getElementById('parcel-nome').value = found.nome || '';
+      document.getElementById('parcel-tel').value = found.telefone || '';
+      document.getElementById('parcel-email').value = found.email || '';
+      if (/view/i.test(found.unidade)) document.getElementById('parcel-torre').value = 'Torre VIEW';
+      else if (/breeze/i.test(found.unidade)) document.getElementById('parcel-torre').value = 'Torre BREEZE';
+      else if (/park/i.test(found.unidade)) document.getElementById('parcel-torre
