@@ -458,14 +458,33 @@
     const SUPABASE_URL = 'https://oujnukhvssjoanmvsjlu.supabase.co';
     const SUPABASE_ANON_KEY = 'sb_publishable_2CjozbjNwh8j_tHL8rJc8Q_YOVJIdS8';
 
-    function getSupabaseClient() {
-      if (window.supabase && typeof window.supabase.createClient === 'function') {
-        return window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+    // Armazenamento em memória para evitar bloqueio de Tracking Prevention (Edge/Safari)
+    const memoryStorage = {};
+    const safeMemoryStorage = {
+      getItem: (key) => (key in memoryStorage ? memoryStorage[key] : null),
+      setItem: (key, val) => { memoryStorage[key] = String(val); },
+      removeItem: (key) => { delete memoryStorage[key]; },
+    };
+
+    function createSafeSupabase() {
+      try {
+        if (window.supabase && typeof window.supabase.createClient === 'function') {
+          return window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY, {
+            auth: {
+              persistSession: false,
+              autoRefreshToken: false,
+              detectSessionInUrl: false,
+              storage: safeMemoryStorage,
+            },
+          });
+        }
+      } catch (e) {
+        console.warn('Falha ao criar cliente Supabase:', e);
       }
       return null;
     }
 
-    const sb = getSupabaseClient();
+    const sb = createSafeSupabase();
 
     let residents = [];
     let parcels = [];
@@ -572,12 +591,13 @@
     }
 
     window.refreshFromSupabase = async function (manual = false) {
-      if (!sb) {
-        setSyncBadge('offline', 'Cliente Supabase indisponível');
+      const client = sb || createSafeSupabase();
+      if (!client) {
+        setSyncBadge('offline', 'Biblioteca Supabase bloqueada');
         return;
       }
       try {
-        const { data: cfg } = await sb.from('config').select('*');
+        const { data: cfg } = await client.from('config').select('*');
         if (Array.isArray(cfg)) {
           cfg.forEach((r) => {
             if (r.key === 'pin' && r.value) currentPin = r.value;
@@ -589,13 +609,13 @@
           if (wh) wh.value = webhookUrl;
         }
 
-        const { data: mor } = await sb.from('moradores').select('*').limit(2000);
+        const { data: mor } = await client.from('moradores').select('*').limit(2000);
         if (Array.isArray(mor)) {
           residents = mor;
           populateResidentDropdown();
         }
 
-        const { data: enc, error: encErr } = await sb.from('encomendas').select('*').order('created_at_ms', { ascending: false });
+        const { data: enc, error: encErr } = await client.from('encomendas').select('*').order('created_at_ms', { ascending: false });
         if (!encErr && Array.isArray(enc)) {
           parcels = enc.map(parcelFromRow);
           renderParcelsTable();
@@ -649,4 +669,36 @@
       document.getElementById('parcel-email').value = found.email || '';
       if (/view/i.test(found.unidade)) document.getElementById('parcel-torre').value = 'Torre VIEW';
       else if (/breeze/i.test(found.unidade)) document.getElementById('parcel-torre').value = 'Torre BREEZE';
-      else if (/park/i.test(found.unidade)) document.getElementById('parcel-torre
+      else if (/park/i.test(found.unidade)) document.getElementById('parcel-torre').value = 'Torre PARK';
+
+      const m = String(found.unidade || '').match(/(\d+)\s*$/);
+      if (m && !document.getElementById('parcel-apto').value) {
+        document.getElementById('parcel-apto').value = m[1].replace(/^0+(?=\d)/, '');
+      }
+    };
+
+    function compressLabelImage(imgElement, maxSide = 900, quality = 0.72) {
+      const canvas = document.getElementById('hidden-label-canvas');
+      let w = imgElement.naturalWidth || imgElement.width || 800;
+      let h = imgElement.naturalHeight || imgElement.height || 600;
+      if (w > maxSide || h > maxSide) {
+        if (w > h) {
+          h = Math.round((h * maxSide) / w);
+          w = maxSide;
+        } else {
+          w = Math.round((w * maxSide) / h);
+          h = maxSide;
+        }
+      }
+      canvas.width = w;
+      canvas.height = h;
+      const ctx = canvas.getContext('2d');
+      ctx.drawImage(imgElement, 0, 0, w, h);
+      let out = canvas.toDataURL('image/jpeg', quality);
+      if (out.length > 350000) {
+        out = canvas.toDataURL('image/jpeg', 0.55);
+      }
+      return out;
+    }
+
+    window.handleLabelPhoto
