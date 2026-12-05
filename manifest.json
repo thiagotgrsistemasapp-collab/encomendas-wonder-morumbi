@@ -1,0 +1,17 @@
+{
+  "name": "TGR Encomendas — Wonder Morumbi",
+  "short_name": "TGR Encomendas",
+  "description": "Sistema de Mensageria e Encomendas do Condomínio Wonder Morumbi",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "background_color": "#0B192C",
+  "theme_color": "#0B192C",
+  "icons": [
+    {
+      "src": "https://cdn-icons-png.flaticon.com/512/679/679720.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
+}
