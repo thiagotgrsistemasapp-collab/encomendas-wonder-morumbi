@@ -33,7 +33,6 @@
     };
   </script>
 
-  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script src="https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js"></script>
   <script src="https://unpkg.com/lucide@latest"></script>
 
@@ -62,7 +61,14 @@
     <div class="max-w-7xl mx-auto px-3 sm:px-6 lg:px-8 py-2.5 sm:py-3">
       <div class="flex items-center justify-between gap-2 sm:gap-3">
         <div class="flex items-center gap-2.5 sm:gap-4 min-w-0 overflow-hidden">
-          <div id="header-logo-container" class="flex items-center gap-2 min-w-0 cursor-pointer" onclick="switchPortalMode('resident')"></div>
+          <div id="header-logo-container" class="flex items-center gap-2 min-w-0 cursor-pointer" onclick="switchPortalMode('resident')">
+            <div class="font-tech font-extrabold text-xl sm:text-2xl tracking-wider leading-none">
+              <span class="text-[#00A8E8]">T</span><span class="text-white">GR</span>
+            </div>
+            <div class="font-tech font-bold text-[8px] sm:text-[9px] tracking-[0.12em] text-[#00A8E8] uppercase truncate">
+              SISTEMA DE SEGURANÇA ELETRÔNICA
+            </div>
+          </div>
           <div class="hidden lg:block h-10 w-px bg-white/20 shrink-0"></div>
           <div class="hidden lg:flex flex-col min-w-0">
             <span class="text-sm font-display font-bold text-white tracking-tight flex items-center gap-1.5 truncate">
@@ -283,7 +289,7 @@
 
             <div>
               <label for="parcel-resident-select" class="block text-xs font-semibold text-slate-700 uppercase mb-1">
-                Morador na Base (cadastrados)
+                Morador na Base (<span id="resident-base-count">0</span> cadastrados)
               </label>
               <select id="parcel-resident-select" onchange="onResidentDropdownChange()" class="w-full px-3 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm">
                 <option value="">Selecionar morador na base ou preencher manualmente...</option>
@@ -458,33 +464,29 @@
     const SUPABASE_URL = 'https://oujnukhvssjoanmvsjlu.supabase.co';
     const SUPABASE_ANON_KEY = 'sb_publishable_2CjozbjNwh8j_tHL8rJc8Q_YOVJIdS8';
 
-    // Armazenamento em memória para evitar bloqueio de Tracking Prevention (Edge/Safari)
-    const memoryStorage = {};
-    const safeMemoryStorage = {
-      getItem: (key) => (key in memoryStorage ? memoryStorage[key] : null),
-      setItem: (key, val) => { memoryStorage[key] = String(val); },
-      removeItem: (key) => { delete memoryStorage[key]; },
-    };
+    // Cliente REST nativo (fetch direto, imune a bloqueios de localStorage / Tracking Prevention)
+    async function sbRest(table, { method = 'GET', query = '', body = null, prefer = '' } = {}) {
+      const url = `${SUPABASE_URL}/rest/v1/${table}${query ? '?' + query : ''}`;
+      const headers = {
+        apikey: SUPABASE_ANON_KEY,
+        Authorization: `Bearer ${SUPABASE_ANON_KEY}`,
+        'Content-Type': 'application/json',
+      };
+      if (prefer) headers.Prefer = prefer;
 
-    function createSafeSupabase() {
-      try {
-        if (window.supabase && typeof window.supabase.createClient === 'function') {
-          return window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY, {
-            auth: {
-              persistSession: false,
-              autoRefreshToken: false,
-              detectSessionInUrl: false,
-              storage: safeMemoryStorage,
-            },
-          });
-        }
-      } catch (e) {
-        console.warn('Falha ao criar cliente Supabase:', e);
+      const res = await fetch(url, {
+        method,
+        headers,
+        body: body ? JSON.stringify(body) : undefined,
+      });
+
+      if (!res.ok) {
+        const errText = await res.text();
+        throw new Error(`HTTP ${res.status}: ${errText}`);
       }
-      return null;
+      const txt = await res.text();
+      return txt ? JSON.parse(txt) : null;
     }
-
-    const sb = createSafeSupabase();
 
     let residents = [];
     let parcels = [];
@@ -495,24 +497,16 @@
     let lastCreatedParcel = null;
     let isStaffAuth = false;
 
-    function getOfficialLogoHtml() {
+    function renderLogo() {
+      const el = document.getElementById('header-logo-container');
+      if (!el) return;
       if (customLogo) {
-        return `<img src="${customLogo}" alt="Logo TGR" class="h-10 sm:h-11 w-auto max-w-[190px] object-contain" />`;
+        el.innerHTML = `<img src="${customLogo}" alt="Logo TGR" class="h-10 sm:h-11 w-auto max-w-[190px] object-contain" />`;
       }
-      return `
-        <div class="flex items-center gap-2 min-w-0">
-          <div class="font-tech font-extrabold text-xl sm:text-2xl tracking-wider leading-none">
-            <span class="text-[#00A8E8]">T</span><span class="text-white">GR</span>
-          </div>
-          <div class="font-tech font-bold text-[8px] sm:text-[9px] tracking-[0.12em] text-[#00A8E8] uppercase truncate">
-            SISTEMA DE SEGURANÇA ELETRÔNICA
-          </div>
-        </div>
-      `;
     }
 
     function setSyncBadge(mode, text) {
-      const color = mode === 'cloud' ? 'bg-tgr-emerald' : 'bg-amber-400';
+      const color = mode === 'cloud' ? 'bg-tgr-emerald' : mode === 'error' ? 'bg-rose-500' : 'bg-amber-400';
       const html = `<span class="w-2 h-2 rounded-full ${color}"></span><span>${text}</span>`;
       const b1 = document.getElementById('cloud-status-badge');
       const b2 = document.getElementById('header-sync-pill');
@@ -591,32 +585,29 @@
     }
 
     window.refreshFromSupabase = async function (manual = false) {
-      const client = sb || createSafeSupabase();
-      if (!client) {
-        setSyncBadge('offline', 'Biblioteca Supabase bloqueada');
-        return;
-      }
       try {
-        const { data: cfg } = await client.from('config').select('*');
+        const cfg = await sbRest('config', { query: 'select=*' });
         if (Array.isArray(cfg)) {
           cfg.forEach((r) => {
             if (r.key === 'pin' && r.value) currentPin = r.value;
             if (r.key === 'customLogo') customLogo = r.value || '';
             if (r.key === 'parcelWebhook') webhookUrl = r.value || '';
           });
-          document.getElementById('header-logo-container').innerHTML = getOfficialLogoHtml();
+          renderLogo();
           const wh = document.getElementById('staff-webhook-url');
           if (wh) wh.value = webhookUrl;
         }
 
-        const { data: mor } = await client.from('moradores').select('*').limit(2000);
+        const mor = await sbRest('moradores', { query: 'select=id,unidade,torre,apartamento,nome,telefone,email&limit=2000' });
         if (Array.isArray(mor)) {
           residents = mor;
           populateResidentDropdown();
+          const cntEl = document.getElementById('resident-base-count');
+          if (cntEl) cntEl.textContent = residents.length;
         }
 
-        const { data: enc, error: encErr } = await client.from('encomendas').select('*').order('created_at_ms', { ascending: false });
-        if (!encErr && Array.isArray(enc)) {
+        const enc = await sbRest('encomendas', { query: 'select=*&order=created_at_ms.desc' });
+        if (Array.isArray(enc)) {
           parcels = enc.map(parcelFromRow);
           renderParcelsTable();
         }
@@ -624,8 +615,9 @@
         setSyncBadge('cloud', 'Sincronizado (Supabase)');
         if (manual) showToast('Dados sincronizados com o Supabase!', 'success');
       } catch (e) {
-        console.warn(e);
-        setSyncBadge('offline', 'Erro de conexão');
+        console.error('Erro Supabase REST:', e);
+        setSyncBadge('error', 'Erro: ' + (e.message || 'Falha na conexão'));
+        if (manual) showToast('Erro ao sincronizar: ' + (e.message || ''), 'error');
       }
     };
 
@@ -701,4 +693,443 @@
       return out;
     }
 
-    window.handleLabelPhoto
+    window.handleLabelPhoto = function (event) {
+      const file = event.target.files[0];
+      if (!file) return;
+
+      const badge = document.getElementById('label-photo-badge');
+      badge.classList.remove('hidden');
+      badge.textContent = 'Processando imagem da etiqueta...';
+
+      const reader = new FileReader();
+      reader.onload = (e) => {
+        const rawUrl = e.target.result;
+        const img = new Image();
+        img.onload = async () => {
+          const compressedUrl = compressLabelImage(img);
+          currentLabelBase64 = compressedUrl;
+
+          const previewImg = document.getElementById('label-preview-img');
+          previewImg.src = compressedUrl;
+          previewImg.classList.remove('hidden');
+          document.getElementById('label-placeholder').classList.add('hidden');
+
+          const kb = Math.round((compressedUrl.length * 0.75) / 1024);
+          badge.textContent = `Foto pronta (${kb} KB) — será salva com a encomenda.`;
+
+          const ocrBox = document.getElementById('ocr-status-box');
+          const ocrStatus = document.getElementById('ocr-status-text');
+          const ocrRaw = document.getElementById('ocr-raw-text');
+          ocrBox.classList.remove('hidden');
+          ocrStatus.textContent = 'Lendo texto da etiqueta (OCR)...';
+          ocrRaw.textContent = '';
+
+          try {
+            if (window.Tesseract) {
+              const res = await Tesseract.recognize(compressedUrl, 'por');
+              const text = (res.data && res.data.text) ? res.data.text.trim() : '';
+              ocrStatus.textContent = 'Leitura concluída — verifique os campos ao lado:';
+              ocrRaw.textContent = text || 'Nenhum texto legível identificado.';
+
+              const normText = normalizeStr(text);
+              if (normText.includes('view')) document.getElementById('parcel-torre').value = 'Torre VIEW';
+              else if (normText.includes('breeze')) document.getElementById('parcel-torre').value = 'Torre BREEZE';
+              else if (normText.includes('park')) document.getElementById('parcel-torre').value = 'Torre PARK';
+
+              const aptoMatch = text.match(/(?:apto|apartamento|ap|unid\.?)\s*[:\-]?\s*([a-z0-9]+)/i);
+              if (aptoMatch) {
+                const aptoEl = document.getElementById('parcel-apto');
+                aptoEl.value = aptoMatch[1].replace(/^0+(?=\d)/, '');
+                aptoEl.dispatchEvent(new Event('input'));
+              }
+
+              const emailMatch = text.match(/[a-z0-9._%+-]+@[a-z0-9.-]+\.[a-z]{2,}/i);
+              if (emailMatch && !document.getElementById('parcel-email').value) {
+                document.getElementById('parcel-email').value = emailMatch[0].toLowerCase();
+              }
+
+              const phoneMatch = text.match(/(?:\+?55\s*)?(?:\(?\d{2}\)?\s*)?9?\d{4}[-\s]?\d{4}/);
+              if (phoneMatch && !document.getElementById('parcel-tel').value) {
+                document.getElementById('parcel-tel').value = phoneMatch[0].trim();
+              }
+
+              const lines = text.split(/\r?\n/).map((l) => l.trim()).filter(Boolean);
+              const candidateName = lines.find(
+                (l) =>
+                  !/apto|apartamento|bloco|torre|telefone|fone|cel|@|http|www|codigo|rastreio/i.test(l) &&
+                  !/\d{4,}/.test(l) &&
+                  l.trim().split(/\s+/).length >= 2
+              );
+              if (candidateName && !document.getElementById('parcel-nome').value) {
+                document.getElementById('parcel-nome').value = candidateName.trim();
+              }
+
+              if (/mercado\s*livre|meli/i.test(text)) document.getElementById('parcel-carrier').value = 'Mercado Livre';
+              else if (/amazon/i.test(text)) document.getElementById('parcel-carrier').value = 'Amazon';
+              else if (/correios/i.test(text)) document.getElementById('parcel-carrier').value = 'Correios';
+              else if (/shopee/i.test(text)) document.getElementById('parcel-carrier').value = 'Shopee';
+
+              autoMatchResident();
+            }
+          } catch (err) {
+            ocrStatus.textContent = 'Não foi possível ler automaticamente; preencha manualmente.';
+          }
+        };
+        img.src = rawUrl;
+      };
+      reader.readAsDataURL(file);
+      event.target.value = '';
+    };
+
+    document.getElementById('parcel-entry-form').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const torre = document.getElementById('parcel-torre').value;
+      const apto = document.getElementById('parcel-apto').value.trim();
+      const nome = document.getElementById('parcel-nome').value.trim();
+      const tel = document.getElementById('parcel-tel').value.trim();
+      const email = document.getElementById('parcel-email').value.trim();
+      const carrier = document.getElementById('parcel-carrier').value.trim();
+      const tracking = document.getElementById('parcel-tracking').value.trim();
+      const obs = document.getElementById('parcel-obs').value.trim();
+      const moradorId = document.getElementById('parcel-resident-select').value;
+
+      if (!torre || !apto || !nome) {
+        showToast('Preencha Torre, Apartamento e Nome do Morador.', 'warning');
+        return;
+      }
+
+      const btnSave = document.getElementById('btn-save-parcel');
+      btnSave.disabled = true;
+      btnSave.textContent = 'Salvando...';
+
+      try {
+        const code = `WM-${Math.floor(1000 + Math.random() * 9000)}`;
+        const nowStr = new Date().toLocaleString('pt-BR');
+        const parcelObj = {
+          id: `enc-${Date.now()}-${Math.floor(Math.random() * 1000)}`,
+          codigoRetirada: code,
+          moradorId,
+          unidade: `${torre} - Apto ${apto}`,
+          torre,
+          apartamento: apto,
+          moradorNome: nome,
+          moradorTelefone: tel,
+          moradorEmail: email,
+          transportadora: carrier,
+          codigoRastreio: tracking,
+          observacao: obs,
+          fotoEtiqueta: currentLabelBase64 || '',
+          status: 'Aguardando Retirada',
+          notificadoEm: nowStr,
+          visualizadoEm: '',
+          retiradoEm: '',
+          retiradoPor: '',
+          createdAtMs: Date.now(),
+        };
+
+        await sbRest('encomendas', {
+          method: 'POST',
+          body: parcelToRow(parcelObj),
+          prefer: 'return=minimal',
+        });
+
+        parcels.unshift(parcelObj);
+        renderParcelsTable();
+
+        if (webhookUrl) {
+          fetch(webhookUrl, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ evento: 'nova_encomenda', encomenda: parcelObj }),
+          }).catch(() => {});
+        }
+
+        lastCreatedParcel = parcelObj;
+        document.getElementById('created-code-badge').textContent = code;
+        document.getElementById('created-summary-text').textContent =
+          `${parcelObj.unidade} • ${parcelObj.moradorNome}${parcelObj.fotoEtiqueta ? ' • Foto anexada' : ' • Sem foto'}`;
+        document.getElementById('parcel-created-modal').classList.remove('hidden');
+
+        document.getElementById('parcel-entry-form').reset();
+        document.getElementById('parcel-resident-select').value = '';
+        currentLabelBase64 = '';
+        document.getElementById('label-preview-img').classList.add('hidden');
+        document.getElementById('label-placeholder').classList.remove('hidden');
+        document.getElementById('label-photo-badge').classList.add('hidden');
+        document.getElementById('ocr-status-box').classList.add('hidden');
+      } catch (err) {
+        showToast('Erro ao salvar no Supabase: ' + (err.message || ''), 'error');
+      } finally {
+        btnSave.disabled = false;
+        btnSave.innerHTML = `<i data-lucide="send" class="w-4 h-4"></i> Salvar Entrada &amp; Gerar Código de Retirada`;
+        if (window.lucide) lucide.createIcons();
+      }
+    });
+
+    function buildParcelMessage(p) {
+      const link = `${window.location.origin}${window.location.pathname}?codigo=${encodeURIComponent(p.codigoRetirada)}`;
+      return `📦 *ENCOMENDA NA MENSAGERIA — WONDER MORUMBI*\n\nOlá, *${p.moradorNome}* (${p.unidade})!\nChegou uma encomenda para você na mensageria.\n\n🔑 *Código de Retirada:* *${p.codigoRetirada}*\n🚚 *Transportadora:* ${p.transportadora || 'Não informada'}\n🔗 *Consultar comprovante:* ${link}\n\nApresente o código *${p.codigoRetirada}* na mensageria para retirar.`;
+    }
+
+    window.dispatchCreatedParcelWhatsapp = function () {
+      if (!lastCreatedParcel) return;
+      const digits = digitsOnly(lastCreatedParcel.moradorTelefone);
+      const wa = digits.length >= 10 ? (digits.startsWith('55') ? digits : `55${digits}`) : '';
+      const txt = encodeURIComponent(buildParcelMessage(lastCreatedParcel));
+      window.open(wa ? `https://wa.me/${wa}?text=${txt}` : `https://wa.me/?text=${txt}`, '_blank');
+    };
+
+    window.dispatchCreatedParcelEmail = function () {
+      if (!lastCreatedParcel) return;
+      const p = lastCreatedParcel;
+      const subject = encodeURIComponent(`Encomenda na Mensageria (${p.codigoRetirada}) - Wonder Morumbi`);
+      const body = encodeURIComponent(buildParcelMessage(p).replace(/\*/g, ''));
+      window.location.href = `mailto:${encodeURIComponent(p.moradorEmail || '')}?subject=${subject}&body=${body}`;
+    };
+
+    window.closeCreatedParcelModal = function () {
+      document.getElementById('parcel-created-modal').classList.add('hidden');
+    };
+
+    window.openLabelZoom = function (src) {
+      if (!src) return;
+      document.getElementById('label-zoom-img').src = src;
+      document.getElementById('label-zoom-modal').classList.remove('hidden');
+    };
+
+    function renderParcelsTable() {
+      const q = normalizeStr(document.getElementById('parcel-search')?.value || '');
+      const list = parcels.filter((p) => {
+        if (!q) return true;
+        return (
+          normalizeStr(p.codigoRetirada).includes(q) ||
+          normalizeStr(p.unidade).includes(q) ||
+          normalizeStr(p.moradorNome).includes(q) ||
+          normalizeStr(p.codigoRastreio).includes(q)
+        );
+      });
+
+      document.getElementById('pkpi-total').textContent = parcels.length;
+      document.getElementById('pkpi-aguardando').textContent = parcels.filter((x) => x.status !== 'Retirada').length;
+      document.getElementById('pkpi-vistas').textContent = parcels.filter((x) => !!x.visualizadoEm).length;
+      document.getElementById('pkpi-retiradas').textContent = parcels.filter((x) => x.status === 'Retirada').length;
+
+      const tbody = document.getElementById('parcels-table-body');
+      const empty = document.getElementById('parcels-empty');
+      if (!tbody) return;
+
+      if (list.length === 0) {
+        tbody.innerHTML = '';
+        empty.classList.remove('hidden');
+        return;
+      }
+      empty.classList.add('hidden');
+
+      tbody.innerHTML = list
+        .map((p) => {
+          const thumbHtml = p.fotoEtiqueta
+            ? `<img src="${p.fotoEtiqueta}" alt="Etiqueta" onclick="openLabelZoom('${p.fotoEtiqueta.replace(/'/g, "\\'")}')" class="w-12 h-12 rounded-lg object-cover border border-slate-200 cursor-pointer hover:opacity-85" />`
+            : `<span class="text-[11px] text-slate-400">Sem foto</span>`;
+
+          const statusBadge =
+            p.status === 'Retirada'
+              ? `<span class="px-2.5 py-1 rounded-full text-[11px] font-bold bg-emerald-50 text-emerald-700 border border-emerald-200">Retirada (${escapeHtml(p.retiradoEm || '')})</span>`
+              : p.visualizadoEm
+              ? `<span class="px-2.5 py-1 rounded-full text-[11px] font-bold bg-sky-50 text-tgr-navy border border-tgr-cyan/30">Visualizado (${escapeHtml(p.visualizadoEm)})</span>`
+              : `<span class="px-2.5 py-1 rounded-full text-[11px] font-bold bg-amber-50 text-amber-700 border border-amber-200">Aguardando Retirada</span>`;
+
+          return `
+            <tr class="hover:bg-slate-50">
+              <td class="py-3 px-4">${thumbHtml}</td>
+              <td class="py-3 px-4 font-mono font-extrabold text-tgr-navy">${escapeHtml(p.codigoRetirada)}</td>
+              <td class="py-3 px-4">
+                <div class="font-bold text-slate-800">${escapeHtml(p.moradorNome)}</div>
+                <div class="text-xs text-slate-500">${escapeHtml(p.unidade)}</div>
+              </td>
+              <td class="py-3 px-4 text-xs text-slate-600">
+                <div>${escapeHtml(p.transportadora || 'Encomenda')}</div>
+                ${p.codigoRastreio ? `<div class="font-mono text-[11px] text-slate-400">${escapeHtml(p.codigoRastreio)}</div>` : ''}
+              </td>
+              <td class="py-3 px-4">${statusBadge}</td>
+              <td class="py-3 px-4 text-right whitespace-nowrap">
+                ${
+                  p.status !== 'Retirada'
+                    ? `<button type="button" onclick="markParcelPickedUp('${p.id}')" class="px-3 py-1.5 rounded-lg bg-tgr-emerald hover:bg-emerald-600 text-white text-xs font-bold transition">Confirmar Retirada</button>`
+                    : `<span class="text-xs text-slate-400">Entregue</span>`
+                }
+              </td>
+            </tr>
+          `;
+        })
+        .join('');
+    }
+
+    window.markParcelPickedUp = async function (id) {
+      const p = parcels.find((x) => x.id === id);
+      if (!p) return;
+      const who = prompt('Nome de quem retirou na mensageria:', p.moradorNome);
+      if (who === null) return;
+
+      p.status = 'Retirada';
+      p.retiradoEm = new Date().toLocaleString('pt-BR');
+      p.retiradoPor = who.trim() || p.moradorNome;
+      renderParcelsTable();
+
+      try {
+        await sbRest('encomendas', {
+          method: 'PATCH',
+          query: `id=eq.${encodeURIComponent(p.id)}`,
+          body: {
+            status: p.status,
+            retirado_em: p.retiradoEm,
+            retirado_por: p.retiradoPor,
+          },
+        });
+        showToast(`Retirada confirmada (${p.codigoRetirada})!`, 'success');
+      } catch (e) {
+        showToast('Erro ao atualizar retirada: ' + (e.message || ''), 'error');
+      }
+    };
+
+    document.getElementById('resident-parcel-form').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const codeInput = normalizeStr(document.getElementById('res-codigo').value);
+      const torreInput = normalizeStr(document.getElementById('res-torre').value);
+      const aptoInput = normalizeStr(document.getElementById('res-apto').value).replace(/^0+(?=\d)/, '');
+
+      const found = parcels.find((p) => {
+        if (codeInput) return normalizeStr(p.codigoRetirada) === codeInput;
+        const torreOk = !torreInput || normalizeStr(p.torre) === torreInput;
+        const aptoOk = !aptoInput || normalizeStr(p.apartamento).replace(/^0+(?=\d)/, '') === aptoInput;
+        return (torreInput || aptoInput) && torreOk && aptoOk;
+      });
+
+      const box = document.getElementById('resident-parcel-result');
+      if (!found) {
+        box.innerHTML = `<p class="text-sm font-semibold text-amber-700">Nenhuma encomenda encontrada com os dados informados.</p>`;
+        return;
+      }
+
+      if (!found.visualizadoEm) {
+        found.visualizadoEm = new Date().toLocaleString('pt-BR');
+        try {
+          await sbRest('encomendas', {
+            method: 'PATCH',
+            query: `id=eq.${encodeURIComponent(found.id)}`,
+            body: { visualizado_em: found.visualizadoEm },
+          });
+        } catch (err) {}
+        renderParcelsTable();
+      }
+
+      box.innerHTML = `
+        <div class="w-full text-left space-y-3">
+          <div class="flex items-center justify-between border-b border-slate-100 pb-3">
+            <div>
+              <span class="text-xs text-slate-400 uppercase font-bold">Código de Retirada</span>
+              <div class="text-2xl font-mono font-extrabold text-tgr-navy">${escapeHtml(found.codigoRetirada)}</div>
+            </div>
+            <span class="px-3 py-1 rounded-full text-xs font-bold bg-emerald-50 text-emerald-700 border border-emerald-200">${escapeHtml(found.status)}</span>
+          </div>
+          <div class="text-xs space-y-1 text-slate-700">
+            <p><strong>Morador:</strong> ${escapeHtml(found.moradorNome)}</p>
+            <p><strong>Unidade:</strong> ${escapeHtml(found.unidade)}</p>
+            <p><strong>Transportadora:</strong> ${escapeHtml(found.transportadora || 'Não informada')}</p>
+            <p><strong>Recebido em:</strong> ${escapeHtml(found.notificadoEm || '—')}</p>
+            <p><strong>Visualizado em:</strong> ${escapeHtml(found.visualizadoEm)}</p>
+          </div>
+          ${found.fotoEtiqueta ? `<img src="${found.fotoEtiqueta}" alt="Etiqueta" onclick="openLabelZoom('${found.fotoEtiqueta.replace(/'/g, "\\'")}')" class="max-h-52 rounded-xl border border-slate-200 mx-auto cursor-pointer" />` : ''}
+        </div>
+      `;
+    });
+
+    window.switchPortalMode = function (mode) {
+      if (mode === 'resident') {
+        document.getElementById('view-staff').classList.add('hidden');
+        document.getElementById('view-resident').classList.remove('hidden');
+        document.getElementById('btn-go-resident').classList.add('hidden');
+        document.getElementById('btn-go-staff').classList.remove('hidden');
+      } else {
+        document.getElementById('view-resident').classList.add('hidden');
+        document.getElementById('view-staff').classList.remove('hidden');
+        document.getElementById('btn-go-staff').classList.add('hidden');
+        document.getElementById('btn-go-resident').classList.remove('hidden');
+        renderParcelsTable();
+      }
+      if (window.lucide) lucide.createIcons();
+    };
+
+    window.openStaffFlow = function () {
+      if (isStaffAuth) { switchPortalMode('staff'); return; }
+      document.getElementById('staff-pin-input').value = '';
+      document.getElementById('staff-pin-error').classList.add('hidden');
+      document.getElementById('staff-pin-modal').classList.remove('hidden');
+    };
+
+    window.closeStaffPinModal = function () {
+      document.getElementById('staff-pin-modal').classList.add('hidden');
+    };
+
+    document.getElementById('staff-pin-form').addEventListener('submit', (e) => {
+      e.preventDefault();
+      if (document.getElementById('staff-pin-input').value.trim() === currentPin) {
+        isStaffAuth = true;
+        closeStaffPinModal();
+        switchPortalMode('staff');
+      } else {
+        document.getElementById('staff-pin-error').classList.remove('hidden');
+      }
+    });
+
+    window.switchStaffTab = function (tab) {
+      ['nova', 'lista', 'config'].forEach((t) => {
+        document.getElementById(`staff-sub-${t}`).classList.toggle('hidden', t !== tab);
+        const btn = document.getElementById(`staff-tab-${t}`);
+        btn.className = t === tab
+          ? 'flex-1 sm:flex-none flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl text-sm font-bold transition bg-tgr-navy text-white shadow-sm'
+          : 'flex-1 sm:flex-none flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl text-sm font-bold transition text-slate-600 hover:bg-slate-100';
+      });
+      if (tab === 'lista') renderParcelsTable();
+      if (window.lucide) lucide.createIcons();
+    };
+
+    window.savePinFromStaff = async function () {
+      const p = document.getElementById('staff-new-pin').value.trim();
+      if (p.length < 4 || p.length > 8) { showToast('PIN entre 4 e 8 dígitos.', 'warning'); return; }
+      currentPin = p;
+      await sbRest('config', {
+        method: 'POST',
+        query: 'on_conflict=key',
+        body: { key: 'pin', value: p },
+        prefer: 'resolution=merge-duplicates',
+      });
+      document.getElementById('staff-new-pin').value = '';
+      showToast('PIN atualizado no Supabase!', 'success');
+    };
+
+    window.saveWebhookFromStaff = async function () {
+      const w = document.getElementById('staff-webhook-url').value.trim();
+      webhookUrl = w;
+      await sbRest('config', {
+        method: 'POST',
+        query: 'on_conflict=key',
+        body: { key: 'parcelWebhook', value: w },
+        prefer: 'resolution=merge-duplicates',
+      });
+      showToast('Webhook salvo!', 'success');
+    };
+
+    window.addEventListener('DOMContentLoaded', async () => {
+      if (window.lucide) lucide.createIcons();
+      await refreshFromSupabase(false);
+
+      const params = new URLSearchParams(window.location.search);
+      const codeParam = params.get('codigo');
+      if (codeParam) {
+        document.getElementById('res-codigo').value = codeParam;
+        document.getElementById('resident-parcel-form').dispatchEvent(new Event('submit'));
+      }
+    });
+  </script>
+</body>
+</html>
