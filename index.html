@@ -4,11 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>TGR Encomendas &amp; Mensageria — Condomínio Wonder Morumbi</title>
-
-  <link rel="preconnect" href="https://fonts.googleapis.com" />
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@700;800&family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet" />
-
   <script src="https://cdn.tailwindcss.com"></script>
   <script>
     tailwind.config = {
@@ -20,141 +16,640 @@
             tech: ['Barlow Condensed', 'Plus Jakarta Sans', 'sans-serif'],
           },
           colors: {
-            tgr: {
-              navy: '#0B192C',
-              navyLight: '#132A4A',
-              cyan: '#00A8E8',
-              cyanDark: '#0088BD',
-              emerald: '#10B981',
-            },
+            tgr: { navy: '#0B192C', navyLight: '#132A4A', cyan: '#00A8E8', cyanDark: '#0088BD', emerald: '#10B981' },
           },
         },
       },
     };
   </script>
-
   <script src="https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js"></script>
   <script src="https://unpkg.com/lucide@latest"></script>
-
   <style>
-    body {
-      font-family: 'Inter', sans-serif;
-      background-color: #f1f5f9;
-      color: #0f172a;
-      -webkit-tap-highlight-color: transparent;
-    }
-    h1, h2, h3, .font-display {
-      font-family: 'Plus Jakarta Sans', 'Inter', sans-serif;
-    }
-    @keyframes fadeIn {
-      from { opacity: 0; transform: translateY(6px); }
-      to { opacity: 1; transform: translateY(0); }
-    }
-    .animate-fade-in {
-      animation: fadeIn 0.22s ease-out forwards;
-    }
+    body { font-family: 'Inter', sans-serif; background-color: #f1f5f9; color: #0f172a; -webkit-tap-highlight-color: transparent; }
+    h1, h2, h3, .font-display { font-family: 'Plus Jakarta Sans', 'Inter', sans-serif; }
+    @keyframes fadeIn { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: translateY(0); } }
+    .animate-fade-in { animation: fadeIn 0.22s ease-out forwards; }
   </style>
 </head>
 <body class="min-h-screen flex flex-col bg-slate-100 text-slate-800 antialiased">
-
   <header class="bg-tgr-navy text-white shadow-lg sticky top-0 z-40 border-b border-tgr-cyan/30">
     <div class="max-w-7xl mx-auto px-3 sm:px-6 lg:px-8 py-2.5 sm:py-3">
       <div class="flex items-center justify-between gap-2 sm:gap-3">
         <div class="flex items-center gap-2.5 sm:gap-4 min-w-0 overflow-hidden">
-          <div id="header-logo-container" class="flex items-center gap-2 min-w-0 cursor-pointer" onclick="switchMode('morador')">
-            <div class="font-tech font-extrabold text-xl sm:text-2xl tracking-wider leading-none">
-              <span class="text-[#00A8E8]">T</span><span class="text-white">GR</span>
-            </div>
-            <div class="font-tech font-bold text-[8px] sm:text-[9px] tracking-[0.12em] text-[#00A8E8] uppercase truncate">
-              ENCOMENDAS &amp; MENSAGERIA
-            </div>
+          <div class="flex items-center gap-2 min-w-0 cursor-pointer" onclick="switchMode('morador')">
+            <div class="font-tech font-extrabold text-xl sm:text-2xl tracking-wider leading-none"><span class="text-[#00A8E8]">T</span><span class="text-white">GR</span></div>
+            <div class="font-tech font-bold text-[8px] sm:text-[9px] tracking-[0.12em] text-[#00A8E8] uppercase truncate">ENCOMENDAS &amp; MENSAGERIA</div>
           </div>
           <div class="hidden lg:block h-10 w-px bg-white/20 shrink-0"></div>
           <div class="hidden lg:flex flex-col min-w-0">
-            <span class="text-sm font-display font-bold text-white tracking-tight flex items-center gap-1.5 truncate">
-              <span class="w-2 h-2 rounded-full bg-tgr-emerald inline-block shrink-0"></span>
-              Condomínio Wonder Morumbi
-            </span>
-            <span class="text-xs text-slate-300 font-medium truncate">
-              Torres VIEW, BREEZE &amp; PARK • TGR Sistemas
-            </span>
+            <span class="text-sm font-display font-bold text-white tracking-tight flex items-center gap-1.5 truncate"><span class="w-2 h-2 rounded-full bg-tgr-emerald inline-block shrink-0"></span>Condomínio Wonder Morumbi</span>
+            <span class="text-xs text-slate-300 font-medium truncate">Torres VIEW, BREEZE &amp; PARK • TGR Sistemas</span>
           </div>
         </div>
-
         <div class="flex items-center gap-2 shrink-0">
-          <div id="header-sync-pill" class="hidden md:inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl bg-white/10 text-[11px] font-semibold text-slate-200 border border-white/10">
-            <span class="w-2 h-2 rounded-full bg-amber-400 animate-pulse"></span>
-            <span>Conectando...</span>
-          </div>
-
-          <button
-            type="button"
-            onclick="openAuthModal('portaria')"
-            class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-tgr-navyLight hover:bg-white/10 text-white border border-tgr-cyan/40 text-xs font-semibold transition shrink-0"
-          >
-            <i data-lucide="shield-check" class="w-4 h-4 text-tgr-cyan"></i>
-            <span>Portaria / Mensageria</span>
-          </button>
-
-          <button
-            type="button"
-            onclick="openAuthModal('gestor')"
-            class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-tgr-cyan hover:bg-tgr-cyanDark text-white text-xs font-semibold transition shrink-0"
-          >
-            <i data-lucide="layout-dashboard" class="w-4 h-4"></i>
-            <span>Gestor</span>
-          </button>
+          <div id="header-sync-pill" class="hidden md:inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl bg-white/10 text-[11px] font-semibold text-slate-200 border border-white/10"><span class="w-2 h-2 rounded-full bg-amber-400 animate-pulse"></span><span>Conectando...</span></div>
+          <button type="button" onclick="openAuthModal('portaria')" class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-tgr-navyLight hover:bg-white/10 text-white border border-tgr-cyan/40 text-xs font-semibold transition shrink-0"><i data-lucide="shield-check" class="w-4 h-4 text-tgr-cyan"></i><span>Portaria / Mensageria</span></button>
+          <button type="button" onclick="openAuthModal('gestor')" class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-tgr-cyan hover:bg-tgr-cyanDark text-white text-xs font-semibold transition shrink-0"><i data-lucide="layout-dashboard" class="w-4 h-4"></i><span>Gestor</span></button>
         </div>
       </div>
     </div>
   </header>
 
   <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 space-y-6">
-
-    <!-- 1. APP TGR ENCOMENDAS (VISÃO DO MORADOR) -->
     <section id="view-morador" class="animate-fade-in space-y-6">
       <div class="bg-gradient-to-r from-tgr-navy via-tgr-navyLight to-tgr-navy rounded-2xl p-5 sm:p-6 text-white shadow-md border border-tgr-cyan/20">
         <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
           <div>
-            <span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-tgr-cyan/20 text-tgr-cyan text-[11px] font-bold uppercase tracking-wider mb-2">
-              <i data-lucide="package" class="w-3.5 h-3.5"></i>
-              App TGR Encomendas
-            </span>
-            <h1 class="text-xl sm:text-2xl font-display font-extrabold tracking-tight">
-              Acompanhar Encomendas • Wonder Morumbi
-            </h1>
-            <p class="text-xs sm:text-sm text-slate-300 mt-1">
-              Veja quando sua encomenda chega, consulte seu código de retirada e confirme a visualização.
-            </p>
+            <span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-tgr-cyan/20 text-tgr-cyan text-[11px] font-bold uppercase tracking-wider mb-2"><i data-lucide="package" class="w-3.5 h-3.5"></i>App TGR Encomendas</span>
+            <h1 class="text-xl sm:text-2xl font-display font-extrabold tracking-tight">Acompanhar Encomendas • Wonder Morumbi</h1>
+            <p class="text-xs sm:text-sm text-slate-300 mt-1">Veja quando sua encomenda chega, consulte seu código de retirada e confirme a visualização.</p>
           </div>
-          <div id="cloud-status-badge" class="self-start sm:self-center inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-white/10 text-xs font-medium text-slate-200 border border-white/10 shrink-0">
-            <span class="w-2 h-2 rounded-full bg-amber-400 animate-pulse"></span>
-            Conectando...
-          </div>
+          <div id="cloud-status-badge" class="self-start sm:self-center inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-white/10 text-xs font-medium text-slate-200 border border-white/10 shrink-0"><span class="w-2 h-2 rounded-full bg-amber-400 animate-pulse"></span>Conectando...</div>
         </div>
       </div>
 
       <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
         <div class="lg:col-span-5 bg-white rounded-2xl border border-slate-200 shadow-sm p-5 sm:p-6 space-y-4">
           <h2 class="text-lg font-display font-bold text-tgr-navy">Acompanhar por Código ou Unidade</h2>
-          <p class="text-xs text-slate-500">Digite o código recebido no WhatsApp/App ou informe sua Torre e Apartamento.</p>
-
           <form id="morador-busca-form" class="space-y-4">
-            <div>
-              <label for="m-codigo" class="block text-xs font-semibold text-slate-700 uppercase mb-1">Código de Retirada</label>
-              <input id="m-codigo" type="text" placeholder="Ex: WM-4829" class="w-full uppercase px-3.5 py-3 bg-slate-50 border border-slate-200 rounded-xl text-sm font-mono font-bold tracking-wider" />
-            </div>
-
+            <div><label for="m-codigo" class="block text-xs font-semibold text-slate-700 uppercase mb-1">Código de Retirada</label><input id="m-codigo" type="text" placeholder="Ex: WM-4829" class="w-full uppercase px-3.5 py-3 bg-slate-50 border border-slate-200 rounded-xl text-sm font-mono font-bold tracking-wider" /></div>
             <div class="grid grid-cols-2 gap-3">
-              <div>
-                <label for="m-torre" class="block text-xs font-semibold text-slate-700 uppercase mb-1">Torre</label>
-                <select id="m-torre" class="w-full px-3 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm">
-                  <option value="">Todas...</option>
-                  <option value="Torre VIEW">Torre VIEW</option>
-                  <option value="Torre BREEZE">Torre BREEZE</option>
-                  <option value="Torre PARK">Torre PARK</option>
-                </select>
-              </div>
-              <div>
-                <label for="m-apto" class="block text-xs font-semibold text-slate-700 uppercase mb-1">Apartamento</label>
-                <input id="m-apto" type="text" placeholder="Ex:
+              <div><label for="m-torre" class="block text-xs font-semibold text-slate-700 uppercase mb-1">Torre</label><select id="m-torre" class="w-full px-3 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm"><option value="">Todas...</option><option value="Torre VIEW">Torre VIEW</option><option value="Torre BREEZE">Torre BREEZE</option><option value="Torre PARK">Torre PARK</option></select></div>
+              <div><label for="m-apto" class="block text-xs font-semibold text-slate-700 uppercase mb-1">Apartamento</label><input id="m-apto" type="text" placeholder="Ex: 30" class="w-full px-3 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm" /></div>
+            </div>
+            <button type="submit" class="w-full py-3.5 px-5 rounded-xl bg-tgr-navy hover:bg-tgr-navyLight text-white font-display font-bold text-sm transition flex items-center justify-center gap-2"><i data-lucide="search" class="w-4 h-4 text-tgr-cyan"></i>Consultar Minhas Encomendas</button>
+          </form>
+        </div>
+        <div class="lg:col-span-7 bg-white rounded-2xl border border-slate-200 shadow-sm p-5 sm:p-6">
+          <div id="morador-resultado" class="space-y-3 text-center py-8 text-slate-400"><i data-lucide="package-search" class="w-10 h-10 mx-auto text-slate-300"></i><p class="text-sm font-semibold text-slate-600">Nenhuma encomenda consultada</p></div>
+        </div>
+      </div>
+    </section>
+
+    <section id="view-portaria" class="hidden animate-fade-in space-y-6">
+      <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-3 sm:p-4 flex flex-wrap items-center justify-between gap-2">
+        <div class="flex flex-wrap gap-2">
+          <button id="p-tab-entrada" type="button" onclick="switchPortariaTab('entrada')" class="px-4 py-2.5 rounded-xl text-xs sm:text-sm font-bold bg-tgr-navy text-white flex items-center gap-2"><i data-lucide="package-plus" class="w-4 h-4 text-tgr-cyan"></i><span>Entrada de Mercadoria</span></button>
+          <button id="p-tab-retirada" type="button" onclick="switchPortariaTab('retirada')" class="px-4 py-2.5 rounded-xl text-xs sm:text-sm font-bold text-slate-600 hover:bg-slate-100 flex items-center gap-2"><i data-lucide="package-check" class="w-4 h-4 text-tgr-emerald"></i><span>Retirada de Mercadoria</span></button>
+          <button id="p-tab-auditoria" type="button" onclick="switchPortariaTab('auditoria')" class="px-4 py-2.5 rounded-xl text-xs sm:text-sm font-bold text-slate-600 hover:bg-slate-100 flex items-center gap-2"><i data-lucide="clipboard-list" class="w-4 h-4 text-tgr-cyan"></i><span>Auditoria</span></button>
+        </div>
+        <span id="active-operator-label" class="text-xs font-semibold text-slate-500">Operador: Mensageria</span>
+      </div>
+
+      <div id="p-sub-entrada" class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+        <div class="lg:col-span-5 bg-white rounded-2xl border border-slate-200 shadow-sm p-5 sm:p-6 space-y-4">
+          <h2 class="text-lg font-display font-bold text-tgr-navy">1. Escanear / Fotografar Etiqueta</h2>
+          <div class="w-full aspect-[4/3] rounded-2xl border-2 border-dashed border-slate-300 bg-slate-50 flex items-center justify-center overflow-hidden">
+            <img id="label-preview-img" src="" alt="Etiqueta" class="hidden w-full h-full object-contain bg-slate-900" />
+            <div id="label-placeholder" class="text-center p-4"><i data-lucide="scan-line" class="w-9 h-9 text-tgr-cyan mx-auto mb-2"></i><p class="text-xs font-bold text-slate-700">Nenhuma etiqueta fotografada</p></div>
+          </div>
+          <div class="grid grid-cols-2 gap-2.5">
+            <label for="label-camera-input" class="cursor-pointer py-2.5 px-3 rounded-xl bg-tgr-navy hover:bg-tgr-navyLight text-white text-xs font-bold flex items-center justify-center gap-1.5"><i data-lucide="camera" class="w-4 h-4 text-tgr-cyan"></i>Fotografar</label>
+            <input id="label-camera-input" type="file" accept="image/*" capture="environment" class="hidden" onchange="handleLabelPhoto(event)" />
+            <label for="label-gallery-input" class="cursor-pointer py-2.5 px-3 rounded-xl bg-sky-50 hover:bg-sky-100 text-tgr-navy border border-tgr-cyan/40 text-xs font-bold flex items-center justify-center gap-1.5"><i data-lucide="image-plus" class="w-4 h-4 text-tgr-cyan"></i>Galeria</label>
+            <input id="label-gallery-input" type="file" accept="image/*" class="hidden" onchange="handleLabelPhoto(event)" />
+          </div>
+          <canvas id="hidden-label-canvas" class="hidden"></canvas>
+          <div class="space-y-2 pt-2 border-t border-slate-100">
+            <div class="flex items-center justify-between gap-2">
+              <span class="text-xs font-bold text-tgr-navy uppercase">Moradores Sugeridos</span>
+              <input id="manual-resident-filter" type="text" oninput="renderSuggestedResidents()" placeholder="Nome ou apto..." class="px-2.5 py-1 text-xs bg-slate-50 border border-slate-200 rounded-lg w-36" />
+            </div>
+            <div id="suggested-residents-list" class="max-h-56 overflow-y-auto space-y-1.5 pr-1"></div>
+          </div>
+        </div>
+
+        <div class="lg:col-span-7 bg-white rounded-2xl border border-slate-200 shadow-sm p-5 sm:p-6 space-y-4">
+          <h2 class="text-lg font-display font-bold text-tgr-navy border-b border-slate-100 pb-3">2. Dados Úteis da Encomenda</h2>
+          <form id="entrada-form" class="space-y-4">
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+              <div><label for="e-torre" class="block text-xs font-semibold text-slate-700 uppercase mb-1">Torre *</label><select id="e-torre" required class="w-full px-3 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm"><option value="">Selecione...</option><option value="Torre VIEW">Torre VIEW</option><option value="Torre BREEZE">Torre BREEZE</option><option value="Torre PARK">Torre PARK</option><option value="Outra">Outra</option></select></div>
+              <div><label for="e-apto" class="block text-xs font-semibold text-slate-700 uppercase mb-1">Apartamento *</label><input id="e-apto" type="text" required placeholder="Ex: 30" class="w-full px-3 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm" /></div>
+              <div><label for="e-carrier" class="block text-xs font-semibold text-slate-700 uppercase mb-1">Transportadora</label><input id="e-carrier" type="text" placeholder="Ex: Mercado Livre" class="w-full px-3 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm" /></div>
+            </div>
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+              <div><label for="e-nome" class="block text-xs font-semibold text-slate-700 uppercase mb-1">Morador *</label><input id="e-nome" type="text" required placeholder="Clique no morador ao lado" class="w-full px-3 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm" /></div>
+              <div><label for="e-tel" class="block text-xs font-semibold text-slate-700 uppercase mb-1">WhatsApp</label><input id="e-tel" type="text" placeholder="(11) 99999-9999" class="w-full px-3 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm" /></div>
+              <div><label for="e-email" class="block text-xs font-semibold text-slate-700 uppercase mb-1">E-mail</label><input id="e-email" type="email" placeholder="morador@email.com" class="w-full px-3 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm" /></div>
+            </div>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <div><label for="e-rastreio" class="block text-xs font-semibold text-slate-700 uppercase mb-1">Código de Rastreio</label><input id="e-rastreio" type="text" placeholder="Opcional" class="w-full px-3 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm font-mono" /></div>
+              <div><label for="e-obs" class="block text-xs font-semibold text-slate-700 uppercase mb-1">Observação / Volume</label><input id="e-obs" type="text" placeholder="Ex: 1 caixa" class="w-full px-3 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm" /></div>
+            </div>
+            <button id="btn-salvar-entrada" type="submit" class="w-full py-3.5 px-6 rounded-xl bg-tgr-emerald hover:bg-emerald-600 text-white font-display font-bold text-sm shadow-md transition flex items-center justify-center gap-2"><i data-lucide="send" class="w-4 h-4"></i>Salvar Entrada, Gerar Código &amp; Notificar</button>
+          </form>
+        </div>
+      </div>
+
+      <div id="p-sub-retirada" class="hidden grid grid-cols-1 lg:grid-cols-12 gap-6">
+        <div class="lg:col-span-6 bg-white rounded-2xl border border-slate-200 shadow-sm p-5 sm:p-6 space-y-4">
+          <h2 class="text-lg font-display font-bold text-tgr-navy">Localizar Encomenda para Retirada</h2>
+          <div class="flex gap-2">
+            <input id="ret-busca-codigo" type="text" placeholder="Digite o código WM-XXXX ou apartamento..." class="flex-1 uppercase px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm font-mono" />
+            <button type="button" onclick="buscarParaRetirada()" class="px-4 py-2.5 rounded-xl bg-tgr-navy text-white text-xs sm:text-sm font-bold">Localizar</button>
+          </div>
+          <div id="ret-encomenda-card" class="rounded-2xl border border-slate-200 bg-slate-50 p-4 text-xs text-slate-600">Nenhuma encomenda selecionada para retirada.</div>
+        </div>
+        <div class="lg:col-span-6 bg-white rounded-2xl border border-slate-200 shadow-sm p-5 sm:p-6 space-y-4">
+          <h2 class="text-lg font-display font-bold text-tgr-navy">Confirmação Segura (Código + Assinatura)</h2>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div><label for="ret-codigo-confirma" class="block text-xs font-semibold text-slate-700 uppercase mb-1">Código Informado</label><input id="ret-codigo-confirma" type="text" placeholder="Ex: WM-4829" class="w-full uppercase px-3 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm font-mono font-bold" /></div>
+            <div><label for="ret-quem-retirou" class="block text-xs font-semibold text-slate-700 uppercase mb-1">Quem Retirou *</label><input id="ret-quem-retirou" type="text" placeholder="Nome completo" class="w-full px-3 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm" /></div>
+          </div>
+          <div>
+            <div class="flex items-center justify-between mb-1"><label class="text-xs font-semibold text-slate-700 uppercase">Assinatura na Tela</label><button type="button" onclick="clearSignatureCanvas()" class="text-xs font-semibold text-rose-600 hover:underline">Limpar assinatura</button></div>
+            <canvas id="signature-canvas" width="520" height="150" class="w-full h-36 rounded-xl border-2 border-slate-300 bg-white touch-none"></canvas>
+          </div>
+          <button type="button" onclick="confirmarRetiradaSegura()" class="w-full py-3.5 px-5 rounded-xl bg-tgr-emerald hover:bg-emerald-600 text-white font-display font-bold text-sm shadow-sm flex items-center justify-center gap-2"><i data-lucide="check-circle-2" class="w-4 h-4"></i>Confirmar Retirada e Registrar Auditoria</button>
+        </div>
+      </div>
+
+      <div id="p-sub-auditoria" class="hidden bg-white rounded-2xl border border-slate-200 shadow-sm p-5 sm:p-6 space-y-4">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <h2 class="text-lg font-display font-bold text-tgr-navy">Auditoria de Movimentações</h2>
+          <div class="flex gap-2">
+            <input id="audit-date-filter" type="date" onchange="renderAuditoria()" class="px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-xs" />
+            <button type="button" onclick="document.getElementById('audit-date-filter').value=''; renderAuditoria();" class="px-3 py-2 rounded-xl bg-slate-100 text-xs font-bold">Todos os dias</button>
+          </div>
+        </div>
+        <div class="overflow-x-auto">
+          <table class="w-full text-left border-collapse">
+            <thead><tr class="bg-slate-50 border-b border-slate-200 text-[11px] font-bold text-slate-500 uppercase"><th class="py-3 px-3">Data / Hora</th><th class="py-3 px-3">Evento</th><th class="py-3 px-3">Código</th><th class="py-3 px-3">Unidade / Morador</th><th class="py-3 px-3">Detalhes</th><th class="py-3 px-3">Operador</th></tr></thead>
+            <tbody id="audit-table-body" class="divide-y divide-slate-100 text-xs"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <section id="view-gestor" class="hidden animate-fade-in space-y-6">
+      <div class="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
+        <div class="bg-white rounded-2xl p-4 border border-slate-200 shadow-sm"><span class="text-xs font-semibold text-slate-500 uppercase">Total Encomendas</span><div id="gkpi-total" class="text-2xl font-display font-extrabold text-tgr-navy mt-1">0</div></div>
+        <div class="bg-white rounded-2xl p-4 border border-slate-200 shadow-sm"><span class="text-xs font-semibold text-slate-500 uppercase">Aguardando Retirada</span><div id="gkpi-aguardando" class="text-2xl font-display font-extrabold text-amber-600 mt-1">0</div></div>
+        <div class="bg-white rounded-2xl p-4 border border-slate-200 shadow-sm"><span class="text-xs font-semibold text-slate-500 uppercase">Visualizadas</span><div id="gkpi-vistas" class="text-2xl font-display font-extrabold text-tgr-cyan mt-1">0</div></div>
+        <div class="bg-white rounded-2xl p-4 border border-slate-200 shadow-sm"><span class="text-xs font-semibold text-slate-500 uppercase">Retiradas</span><div id="gkpi-retiradas" class="text-2xl font-display font-extrabold text-tgr-emerald mt-1">0</div></div>
+      </div>
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+        <div class="lg:col-span-7 bg-white rounded-2xl border border-slate-200 shadow-sm p-5 sm:p-6 space-y-4">
+          <h3 class="text-lg font-display font-bold text-tgr-navy">Acompanhamento de Encomendas</h3>
+          <div class="overflow-x-auto max-h-96">
+            <table class="w-full text-left border-collapse">
+              <thead><tr class="bg-slate-50 border-b border-slate-200 text-[11px] font-bold text-slate-500 uppercase"><th class="py-2.5 px-3">Código</th><th class="py-2.5 px-3">Unidade / Morador</th><th class="py-2.5 px-3">Status</th><th class="py-2.5 px-3">Assinatura</th></tr></thead>
+              <tbody id="gestor-parcels-body" class="divide-y divide-slate-100 text-xs"></tbody>
+            </table>
+          </div>
+        </div>
+        <div class="lg:col-span-5 space-y-6">
+          <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-5 sm:p-6 space-y-3">
+            <h3 class="text-base font-display font-bold text-tgr-navy">Gerenciar Usuários (Portaria / Mensageria)</h3>
+            <div class="grid grid-cols-2 gap-2">
+              <input id="new-op-name" type="text" placeholder="Nome do operador" class="px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-xs" />
+              <input id="new-op-pin" type="text" placeholder="PIN (ex: 2026)" class="px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-xs font-mono" />
+            </div>
+            <button type="button" onclick="addOperatorUser()" class="w-full py-2.5 rounded-xl bg-tgr-navy text-white text-xs font-bold">Adicionar Usuário</button>
+            <div id="operators-list" class="space-y-1.5 pt-2"></div>
+          </div>
+          <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-5 sm:p-6 space-y-3">
+            <h3 class="text-base font-display font-bold text-tgr-navy">Webhook WhatsApp Automático</h3>
+            <div class="flex gap-2">
+              <input id="gestor-webhook-url" type="url" placeholder="https://seu-webhook.com/whatsapp-encomenda" class="flex-1 px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-xs font-mono" />
+              <button type="button" onclick="saveWebhookUrl()" class="px-4 py-2 rounded-xl bg-tgr-emerald text-white text-xs font-bold">Salvar</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <div id="auth-modal" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4 bg-tgr-navy/75 backdrop-blur-sm">
+    <div class="bg-white rounded-3xl max-w-sm w-full p-6 shadow-2xl border border-slate-200 space-y-4">
+      <h3 id="auth-modal-title" class="text-lg font-display font-bold text-center text-tgr-navy">Acesso Restrito</h3>
+      <form id="auth-form" class="space-y-3">
+        <input id="auth-pin-input" type="password" inputmode="numeric" maxlength="8" placeholder="Digite o PIN" class="w-full text-center tracking-[0.4em] text-xl font-bold py-3 bg-slate-50 border border-slate-300 rounded-xl" />
+        <p id="auth-error" class="hidden text-xs text-rose-600 text-center font-semibold">PIN inválido.</p>
+        <div class="grid grid-cols-2 gap-2.5">
+          <button type="button" onclick="closeAuthModal()" class="py-2.5 rounded-xl bg-slate-100 text-slate-700 text-sm font-semibold">Cancelar</button>
+          <button type="submit" class="py-2.5 rounded-xl bg-tgr-navy text-white text-sm font-bold">Entrar</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <div id="created-modal" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4 bg-tgr-navy/75 backdrop-blur-sm">
+    <div class="bg-white rounded-3xl max-w-md w-full p-6 shadow-2xl border border-slate-200 space-y-4">
+      <div class="text-center">
+        <span class="text-xs font-bold uppercase text-tgr-emerald">Entrada Registrada</span>
+        <div id="created-code-box" class="text-3xl font-mono font-extrabold text-tgr-navy bg-slate-100 py-3 px-4 rounded-2xl mt-2 tracking-widest"></div>
+        <p id="created-info-box" class="text-xs text-slate-600 mt-2"></p>
+        <p id="created-auto-status" class="text-[11px] font-semibold text-tgr-cyan mt-1"></p>
+      </div>
+      <div class="space-y-2">
+        <button type="button" onclick="openWhatsappManual()" class="w-full py-3 px-4 rounded-xl bg-tgr-emerald hover:bg-emerald-600 text-white text-sm font-bold">Abrir WhatsApp do Morador</button>
+        <button type="button" onclick="openEmailManual()" class="w-full py-2.5 px-4 rounded-xl bg-tgr-navy text-white text-sm font-bold">Abrir E-mail do Morador</button>
+        <button type="button" onclick="document.getElementById('created-modal').classList.add('hidden')" class="w-full py-2.5 px-4 rounded-xl bg-slate-100 text-slate-700 text-xs font-bold">Concluir na Tela</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="toast-container" class="fixed bottom-4 right-4 z-50 flex flex-col gap-2 max-w-sm w-[calc(100%-2rem)] pointer-events-none"></div>
+
+  <script>
+    const SUPABASE_URL = 'https://oujnukhvssjoanmvsjlu.supabase.co';
+    const SUPABASE_ANON_KEY = 'sb_publishable_2CjozbjNwh8j_tHL8rJc8Q_YOVJIdS8';
+
+    async function sbRest(table, { method = 'GET', query = '', body = null, prefer = '' } = {}) {
+      const url = `${SUPABASE_URL}/rest/v1/${table}${query ? '?' + query : ''}`;
+      const headers = { apikey: SUPABASE_ANON_KEY, Authorization: `Bearer ${SUPABASE_ANON_KEY}`, 'Content-Type': 'application/json' };
+      if (prefer) headers.Prefer = prefer;
+      const res = await fetch(url, { method, headers, body: body ? JSON.stringify(body) : undefined });
+      if (!res.ok) throw new Error(`${table} HTTP ${res.status}`);
+      const txt = await res.text();
+      return txt ? JSON.parse(txt) : null;
+    }
+
+    let residents = [], parcels = [], auditLogs = [];
+    let operators = [{ name: 'Mensageria Padrão', pin: '1234' }];
+    let gestorPin = '1234', webhookUrl = '', activeOperator = 'Mensageria Padrão', pendingTargetMode = 'portaria';
+    let currentLabelBase64 = '', selectedRetParcel = null, lastCreatedParcel = null, ocrExtractedHints = '';
+
+    function normalizeStr(s) { return String(s || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().trim(); }
+    function digitsOnly(s) { return String(s || '').replace(/\D/g, ''); }
+    function escapeHtml(s) { return String(s || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;'); }
+
+    function showToast(msg, type = 'info') {
+      const c = document.getElementById('toast-container');
+      const el = document.createElement('div');
+      const border = type === 'success' ? 'border-tgr-emerald' : type === 'error' ? 'border-rose-500' : 'border-tgr-cyan';
+      el.className = `pointer-events-auto px-4 py-3 rounded-xl shadow-xl bg-tgr-navy text-white border-l-4 ${border} text-xs sm:text-sm font-medium animate-fade-in`;
+      el.textContent = msg;
+      c.appendChild(el);
+      setTimeout(() => { el.style.opacity = '0'; setTimeout(() => el.remove(), 250); }, 3500);
+    }
+
+    function setSyncBadge(state, text) {
+      const dot = state === 'ok' ? 'bg-tgr-emerald' : state === 'err' ? 'bg-rose-500' : 'bg-amber-400';
+      const html = `<span class="w-2 h-2 rounded-full ${dot}"></span><span>${text}</span>`;
+      ['cloud-status-badge', 'header-sync-pill'].forEach((id) => {
+        const el = document.getElementById(id);
+        if (el) el.innerHTML = html;
+      });
+    }
+
+    async function registrarAuditoria(tipoEvento, codigo, unidade, moradorNome, detalhes) {
+      const now = new Date();
+      const entry = {
+        id: `aud-${Date.now()}-${Math.floor(Math.random() * 1000)}`,
+        data_hora: now.toLocaleString('pt-BR'),
+        created_at_ms: now.getTime(),
+        tipo_evento: tipoEvento,
+        codigo_retirada: codigo || '—',
+        unidade: unidade || '—',
+        morador_nome: moradorNome || '—',
+        detalhes: detalhes || '',
+        operador: activeOperator,
+      };
+      auditLogs.unshift(entry);
+      renderAuditoria();
+      try { await sbRest('auditoria_mensageria', { method: 'POST', body: entry, prefer: 'return=minimal' }); } catch (e) {}
+    }
+
+    function parcelFromRow(row) {
+      return {
+        id: row.id, codigoRetirada: row.codigo_retirada, moradorId: row.morador_id || '',
+        unidade: row.unidade || '', torre: row.torre || '', apartamento: row.apartamento || '',
+        moradorNome: row.morador_nome || '', moradorTelefone: row.morador_telefone || '', moradorEmail: row.morador_email || '',
+        transportadora: row.transportadora || '', codigoRastreio: row.codigo_rastreio || '', observacao: row.observacao || '',
+        fotoEtiqueta: row.foto_etiqueta || '', status: row.status || 'Aguardando Retirada',
+        notificadoEm: row.notificado_em || '', visualizadoEm: row.visualizado_em || '',
+        retiradoEm: row.retirado_em || '', retiradoPor: row.retirado_por || '', assinaturaData: '',
+        createdAtMs: Number(row.created_at_ms || 0),
+      };
+    }
+
+    function parcelToRow(p) {
+      return {
+        id: p.id, codigo_retirada: p.codigoRetirada, morador_id: p.moradorId || '',
+        unidade: p.unidade || '', torre: p.torre || '', apartamento: p.apartamento || '',
+        morador_nome: p.moradorNome || '', morador_telefone: p.moradorTelefone || '', morador_email: p.moradorEmail || '',
+        transportadora: p.transportadora || '', codigo_rastreio: p.codigoRastreio || '', observacao: p.observacao || '',
+        foto_etiqueta: p.fotoEtiqueta || '', status: p.status || 'Aguardando Retirada',
+        notificado_em: p.notificadoEm || '', visualizado_em: p.visualizadoEm || '',
+        retirado_em: p.retiradoEm || '', retirado_por: p.retiradoPor || '', created_at_ms: p.createdAtMs || Date.now(),
+      };
+    }
+
+    async function refreshAllData() {
+      const errors = [];
+      try {
+        const cfg = await sbRest('config', { query: 'select=*' });
+        if (Array.isArray(cfg)) {
+          cfg.forEach((r) => {
+            if (r.key === 'pin' && r.value) gestorPin = r.value;
+            if (r.key === 'parcelWebhook') webhookUrl = r.value || '';
+            if (r.key === 'operatorsJson' && r.value) {
+              try { const parsed = JSON.parse(r.value); if (Array.isArray(parsed) && parsed.length) operators = parsed; } catch (e) {}
+            }
+          });
+          const wh = document.getElementById('gestor-webhook-url');
+          if (wh) wh.value = webhookUrl;
+          renderOperatorsList();
+        }
+      } catch (e) { errors.push(e.message); }
+
+      try {
+        const mor = await sbRest('moradores', { query: 'select=id,unidade,torre,apartamento,nome,telefone,email&limit=2000' });
+        if (Array.isArray(mor)) { residents = mor; renderSuggestedResidents(); }
+      } catch (e) { errors.push(e.message); }
+
+      try {
+        const enc = await sbRest('encomendas', { query: 'select=*&order=created_at_ms.desc' });
+        if (Array.isArray(enc)) { parcels = enc.map(parcelFromRow); renderGestorTable(); }
+      } catch (e) { errors.push(e.message); }
+
+      try {
+        const aud = await sbRest('auditoria_mensageria', { query: 'select=*&order=created_at_ms.desc&limit=500' });
+        if (Array.isArray(aud)) { auditLogs = aud; renderAuditoria(); }
+      } catch (e) {}
+
+      if (errors.length === 0) {
+        setSyncBadge('ok', 'Sincronizado (Supabase)');
+      } else {
+        setSyncBadge('err', errors[0]);
+      }
+    }
+
+    function compressLabelImage(imgElement, maxSide = 900, quality = 0.72) {
+      const canvas = document.getElementById('hidden-label-canvas');
+      let w = imgElement.naturalWidth || 800, h = imgElement.naturalHeight || 600;
+      if (w > maxSide || h > maxSide) {
+        if (w > h) { h = Math.round((h * maxSide) / w); w = maxSide; } else { w = Math.round((w * maxSide) / h); h = maxSide; }
+      }
+      canvas.width = w; canvas.height = h;
+      canvas.getContext('2d').drawImage(imgElement, 0, 0, w, h);
+      let out = canvas.toDataURL('image/jpeg', quality);
+      if (out.length > 350000) out = canvas.toDataURL('image/jpeg', 0.55);
+      return out;
+    }
+
+    function scoreSimilarity(a, b) {
+      if (!a || !b) return 0;
+      if (a === b) return 100;
+      if (a.includes(b) || b.includes(a)) return 75;
+      const minLen = Math.min(a.length, b.length);
+      if (minLen < 3) return 0;
+      let matches = 0;
+      for (let i = 0; i < minLen; i++) if (a[i] === b[i]) matches++;
+      return Math.round((matches / Math.max(a.length, b.length)) * 70);
+    }
+
+    function extractCandidateAptos(rawText) {
+      const found = new Set();
+      for (const m of rawText.matchAll(/(?:apto|apartamento|ap\.?|unid\.?|unidade)\s*[:\-–#]?\s*0*([a-z0-9]{1,4})/gi)) {
+        found.add(m[1].toLowerCase().replace(/^0+(?=\d)/, ''));
+      }
+      for (const line of rawText.split(/\r?\n/)) {
+        if (/(?:apto|apartamento|ap\.?|unid|bloco|torre|view|breeze|park)/i.test(line)) {
+          (line.match(/\b0*([1-9][0-9]{0,3})\b/g) || []).forEach((n) => found.add(n.replace(/^0+/, '')));
+        }
+      }
+      return Array.from(found).filter(Boolean);
+    }
+
+    window.handleLabelPhoto = function (event) {
+      const file = event.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = (e) => {
+        const img = new Image();
+        img.onload = async () => {
+          currentLabelBase64 = compressLabelImage(img);
+          const pImg = document.getElementById('label-preview-img');
+          pImg.src = currentLabelBase64; pImg.classList.remove('hidden');
+          document.getElementById('label-placeholder').classList.add('hidden');
+          document.getElementById('suggested-residents-list').innerHTML = '<p class="text-xs text-tgr-cyan font-semibold">Lendo etiqueta com OCR...</p>';
+          try {
+            if (window.Tesseract) {
+              const res = await Tesseract.recognize(currentLabelBase64, 'por');
+              ocrExtractedHints = (res.data && res.data.text) ? res.data.text : '';
+              if (/mercado\s*livre|meli/i.test(ocrExtractedHints)) document.getElementById('e-carrier').value = 'Mercado Livre';
+              else if (/amazon/i.test(ocrExtractedHints)) document.getElementById('e-carrier').value = 'Amazon';
+              else if (/correios/i.test(ocrExtractedHints)) document.getElementById('e-carrier').value = 'Correios';
+              else if (/shopee/i.test(ocrExtractedHints)) document.getElementById('e-carrier').value = 'Shopee';
+            }
+          } catch (err) { ocrExtractedHints = ''; }
+          renderSuggestedResidents();
+        };
+        img.src = e.target.result;
+      };
+      reader.readAsDataURL(file);
+      event.target.value = '';
+    };
+
+    window.renderSuggestedResidents = function () {
+      const box = document.getElementById('suggested-residents-list');
+      if (!box) return;
+      const manualQ = normalizeStr(document.getElementById('manual-resident-filter')?.value || '');
+      const hintRaw = ocrExtractedHints || '';
+      const hintNorm = normalizeStr(hintRaw);
+      const aptoCandidates = extractCandidateAptos(hintRaw);
+      const hintWords = hintNorm.replace(/[^a-z0-9\s]/g, ' ').split(/\s+/).filter((w) => w.length >= 3 && !['apto', 'apartamento', 'bloco', 'torre', 'telefone', 'email', 'outro', 'outra'].includes(w));
+
+      const scored = residents.map((r) => {
+        const nomeN = normalizeStr(r.nome), unidN = normalizeStr(r.unidade), aptoN = normalizeStr(r.apartamento).replace(/^0+(?=\d)/, '');
+        const nomeWords = nomeN.split(/\s+/).filter((w) => w.length >= 2);
+        let score = 0;
+        if (manualQ) {
+          if (nomeN.includes(manualQ)) score += 60;
+          if (unidN.includes(manualQ) || aptoN.includes(manualQ)) score += 50;
+          for (const mw of manualQ.split(/\s+/).filter(Boolean)) for (const nw of nomeWords) score += scoreSimilarity(mw, nw) * 0.5;
+        }
+        if (hintNorm && aptoCandidates.length > 0) {
+          const aptoHit = (aptoN && aptoCandidates.includes(aptoN)) || aptoCandidates.some((c) => new RegExp(`(?:apto|apartamento|ap|unid|unidade)\\s*[-–:#]?\\s*0*${c}\\b`).test(unidN));
+          if (aptoHit) score += 80;
+        }
+        if (hintWords.length > 0) {
+          for (const hw of hintWords) {
+            if (nomeN.includes(hw)) score += 25;
+            for (const nw of nomeWords) { const sim = scoreSimilarity(hw, nw); if (sim >= 55) score += sim * 0.35; }
+          }
+        }
+        return { r, score };
+      }).filter((item) => item.score >= 25).sort((a, b) => b.score - a.score).slice(0, 15);
+
+      if (scored.length === 0) {
+        box.innerHTML = '<p class="text-xs text-slate-400">Nenhum morador próximo encontrado. Digite no filtro ao lado para buscar.</p>';
+        return;
+      }
+      box.innerHTML = scored.map(({ r, score }) => `
+        <button type="button" onclick="selectExactResident('${escapeHtml(r.id)}')" class="w-full text-left p-2.5 rounded-xl bg-slate-50 hover:bg-sky-50 border border-slate-200 hover:border-tgr-cyan transition flex items-center justify-between gap-2">
+          <div class="min-w-0"><div class="text-xs font-bold text-tgr-navy truncate">${escapeHtml(r.nome || '—')}</div><div class="text-[11px] text-slate-500 truncate">${escapeHtml(r.unidade || '—')}</div></div>
+          <span class="text-[11px] font-bold text-tgr-cyan shrink-0">${Math.round(score)}% • Selecionar</span>
+        </button>
+      `).join('');
+    };
+
+    window.selectExactResident = function (residentId) {
+      const r = residents.find((x) => String(x.id) === String(residentId));
+      if (!r) return;
+      if (/view/i.test(r.unidade)) document.getElementById('e-torre').value = 'Torre VIEW';
+      else if (/breeze/i.test(r.unidade)) document.getElementById('e-torre').value = 'Torre BREEZE';
+      else if (/park/i.test(r.unidade)) document.getElementById('e-torre').value = 'Torre PARK';
+      const m = String(r.unidade || '').match(/(\d+)\s*$/);
+      document.getElementById('e-apto').value = r.apartamento || (m ? m[1].replace(/^0+(?=\d)/, '') : '');
+      document.getElementById('e-nome').value = r.nome || '';
+      document.getElementById('e-tel').value = r.telefone || '';
+      document.getElementById('e-email').value = r.email || '';
+      showToast(`Morador selecionado: ${r.nome}`, 'success');
+    };
+
+    document.getElementById('entrada-form').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const torre = document.getElementById('e-torre').value, apto = document.getElementById('e-apto').value.trim(), nome = document.getElementById('e-nome').value.trim();
+      const tel = document.getElementById('e-tel').value.trim(), email = document.getElementById('e-email').value.trim(), carrier = document.getElementById('e-carrier').value.trim();
+      const rastreio = document.getElementById('e-rastreio').value.trim(), obs = document.getElementById('e-obs').value.trim();
+      if (!torre || !apto || !nome) { showToast('Selecione o morador e preencha Torre e Apartamento.', 'warning'); return; }
+      const btn = document.getElementById('btn-salvar-entrada');
+      btn.disabled = true; btn.textContent = 'Salvando...';
+      try {
+        const codigo = `WM-${Math.floor(1000 + Math.random() * 9000)}`;
+        const parcelObj = {
+          id: `enc-${Date.now()}-${Math.floor(Math.random() * 1000)}`, codigoRetirada: codigo,
+          unidade: `${torre} - Apto ${apto}`, torre, apartamento: apto, moradorNome: nome, moradorTelefone: tel, moradorEmail: email,
+          transportadora: carrier, codigoRastreio: rastreio, observacao: obs, fotoEtiqueta: currentLabelBase64 || '',
+          status: 'Aguardando Retirada', notificadoEm: new Date().toLocaleString('pt-BR'), visualizadoEm: '', retiradoEm: '', retiradoPor: '', assinaturaData: '', createdAtMs: Date.now(),
+        };
+        await sbRest('encomendas', { method: 'POST', body: parcelToRow(parcelObj), prefer: 'return=minimal' });
+        parcels.unshift(parcelObj); renderGestorTable();
+        await registrarAuditoria('Entrada de Mercadoria', codigo, parcelObj.unidade, nome, `Transportadora: ${carrier || '—'}`);
+        let autoSent = false;
+        if (webhookUrl) {
+          try {
+            const resp = await fetch(webhookUrl, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ evento: 'nova_encomenda_whatsapp', telefone: digitsOnly(tel), morador_nome: nome, unidade: parcelObj.unidade, codigo_retirada: codigo, transportadora: carrier }) });
+            autoSent = resp.ok;
+          } catch (err) {}
+        }
+        lastCreatedParcel = parcelObj;
+        document.getElementById('created-code-box').textContent = codigo;
+        document.getElementById('created-info-box').textContent = `${parcelObj.unidade} • ${nome}`;
+        document.getElementById('created-auto-status').textContent = autoSent ? 'WhatsApp disparado automaticamente pelo webhook.' : 'Use os botões abaixo ou configure o Webhook no Gestor.';
+        document.getElementById('created-modal').classList.remove('hidden');
+        document.getElementById('entrada-form').reset();
+        currentLabelBase64 = ''; ocrExtractedHints = '';
+        document.getElementById('label-preview-img').classList.add('hidden'); document.getElementById('label-placeholder').classList.remove('hidden');
+        renderSuggestedResidents();
+      } catch (err) { showToast('Erro ao salvar: ' + err.message, 'error'); }
+      finally { btn.disabled = false; btn.innerHTML = `<i data-lucide="send" class="w-4 h-4"></i> Salvar Entrada, Gerar Código &amp; Notificar`; if (window.lucide) lucide.createIcons(); }
+    });
+
+    function buildMoradorMessage(p) {
+      const link = `${window.location.origin}${window.location.pathname}?codigo=${encodeURIComponent(p.codigoRetirada)}`;
+      return `📦 *TGR ENCOMENDAS — WONDER MORUMBI*\n\nOlá, *${p.moradorNome}* (${p.unidade})!\nChegou uma encomenda para você.\n\n🔑 *Código de Retirada:* *${p.codigoRetirada}*\n📱 *Acompanhar no App:* ${link}`;
+    }
+    window.openWhatsappManual = function () { if (!lastCreatedParcel) return; const d = digitsOnly(lastCreatedParcel.moradorTelefone); const wa = d.length >= 10 ? (d.startsWith('55') ? d : `55${d}`) : ''; window.open(wa ? `https://wa.me/${wa}?text=${encodeURIComponent(buildMoradorMessage(lastCreatedParcel))}` : `https://wa.me/?text=${encodeURIComponent(buildMoradorMessage(lastCreatedParcel))}`, '_blank'); };
+    window.openEmailManual = function () { if (!lastCreatedParcel) return; window.location.href = `mailto:${encodeURIComponent(lastCreatedParcel.moradorEmail || '')}?subject=${encodeURIComponent('Encomenda Wonder Morumbi - ' + lastCreatedParcel.codigoRetirada)}&body=${encodeURIComponent(buildMoradorMessage(lastCreatedParcel).replace(/\*/g, ''))}`; };
+
+    const sigCanvas = document.getElementById('signature-canvas'), sigCtx = sigCanvas.getContext('2d');
+    let isDrawing = false, hasSigned = false;
+    function getCanvasPos(evt) { const rect = sigCanvas.getBoundingClientRect(), cx = evt.touches ? evt.touches[0].clientX : evt.clientX, cy = evt.touches ? evt.touches[0].clientY : evt.clientY; return { x: ((cx - rect.left) * sigCanvas.width) / rect.width, y: ((cy - rect.top) * sigCanvas.height) / rect.height }; }
+    sigCanvas.addEventListener('pointerdown', (e) => { isDrawing = true; hasSigned = true; const p = getCanvasPos(e); sigCtx.beginPath(); sigCtx.moveTo(p.x, p.y); });
+    sigCanvas.addEventListener('pointermove', (e) => { if (!isDrawing) return; const p = getCanvasPos(e); sigCtx.lineWidth = 2.5; sigCtx.lineCap = 'round'; sigCtx.strokeStyle = '#0B192C'; sigCtx.lineTo(p.x, p.y); sigCtx.stroke(); });
+    window.addEventListener('pointerup', () => { isDrawing = false; });
+    window.clearSignatureCanvas = function () { sigCtx.clearRect(0, 0, sigCanvas.width, sigCanvas.height); hasSigned = false; };
+
+    window.buscarParaRetirada = function () {
+      const q = normalizeStr(document.getElementById('ret-busca-codigo').value);
+      const found = parcels.find((p) => p.status !== 'Retirada' && (normalizeStr(p.codigoRetirada) === q || normalizeStr(p.unidade).includes(q) || normalizeStr(p.apartamento) === q));
+      const card = document.getElementById('ret-encomenda-card');
+      if (!found) { selectedRetParcel = null; card.innerHTML = 'Nenhuma encomenda pendente encontrada.'; return; }
+      selectedRetParcel = found; document.getElementById('ret-quem-retirou').value = found.moradorNome || '';
+      card.innerHTML = `<div class="space-y-1"><div class="font-mono font-extrabold text-base text-tgr-navy">${escapeHtml(found.codigoRetirada)}</div><div><strong>Morador:</strong> ${escapeHtml(found.moradorNome)}</div><div><strong>Unidade:</strong> ${escapeHtml(found.unidade)}</div></div>`;
+    };
+
+    window.confirmarRetiradaSegura = async function () {
+      if (!selectedRetParcel) { showToast('Localize a encomenda primeiro.', 'warning'); return; }
+      const cod = normalizeStr(document.getElementById('ret-codigo-confirma').value), quem = document.getElementById('ret-quem-retirou').value.trim();
+      if (!quem) { showToast('Informe quem retirou.', 'warning'); return; }
+      if (!cod && !hasSigned) { showToast('Exija o código de retirada ou a assinatura na tela.', 'warning'); return; }
+      if (cod && cod !== normalizeStr(selectedRetParcel.codigoRetirada)) { showToast('Código inválido para esta encomenda.', 'error'); return; }
+      selectedRetParcel.status = 'Retirada'; selectedRetParcel.retiradoEm = new Date().toLocaleString('pt-BR'); selectedRetParcel.retiradoPor = quem;
+      selectedRetParcel.assinaturaData = hasSigned ? sigCanvas.toDataURL('image/png') : '';
+      renderGestorTable();
+      await registrarAuditoria('Retirada de Mercadoria', selectedRetParcel.codigoRetirada, selectedRetParcel.unidade, selectedRetParcel.moradorNome, `Retirado por: ${quem} ${hasSigned ? '(Assinado)' : '(Por Código)'}`);
+      try { await sbRest('encomendas', { method: 'PATCH', query: `id=eq.${encodeURIComponent(selectedRetParcel.id)}`, body: { status: 'Retirada', retirado_em: selectedRetParcel.retiradoEm, retirado_por: quem } }); } catch (e) {}
+      showToast('Retirada confirmada!', 'success'); selectedRetParcel = null; clearSignatureCanvas();
+    };
+
+    function renderAuditoria() {
+      const tbody = document.getElementById('audit-table-body'); if (!tbody) return;
+      const dateVal = document.getElementById('audit-date-filter')?.value || '';
+      const filtered = auditLogs.filter((item) => !dateVal || new Date(Number(item.created_at_ms || 0)).toISOString().slice(0, 10) === dateVal);
+      tbody.innerHTML = filtered.length === 0 ? '<tr><td colspan="6" class="py-6 text-center text-slate-400">Nenhum registro de auditoria.</td></tr>' : filtered.map((a) => `<tr><td class="py-2.5 px-3 whitespace-nowrap">${escapeHtml(a.data_hora || '—')}</td><td class="py-2.5 px-3 font-bold text-tgr-navy">${escapeHtml(a.tipo_evento || '—')}</td><td class="py-2.5 px-3 font-mono font-bold">${escapeHtml(a.codigo_retirada || '—')}</td><td class="py-2.5 px-3">${escapeHtml(a.unidade || '')} • ${escapeHtml(a.morador_nome || '')}</td><td class="py-2.5 px-3 text-slate-600">${escapeHtml(a.detalhes || '')}</td><td class="py-2.5 px-3">${escapeHtml(a.operador || '—')}</td></tr>`).join('');
+    }
+
+    function renderGestorTable() {
+      document.getElementById('gkpi-total').textContent = parcels.length;
+      document.getElementById('gkpi-aguardando').textContent = parcels.filter((x) => x.status !== 'Retirada').length;
+      document.getElementById('gkpi-vistas').textContent = parcels.filter((x) => !!x.visualizadoEm).length;
+      document.getElementById('gkpi-retiradas').textContent = parcels.filter((x) => x.status === 'Retirada').length;
+      const body = document.getElementById('gestor-parcels-body'); if (!body) return;
+      body.innerHTML = parcels.map((p) => `<tr><td class="py-2.5 px-3 font-mono font-bold text-tgr-navy">${escapeHtml(p.codigoRetirada)}</td><td class="py-2.5 px-3"><strong>${escapeHtml(p.moradorNome)}</strong><div class="text-[11px] text-slate-500">${escapeHtml(p.unidade)}</div></td><td class="py-2.5 px-3">${escapeHtml(p.status)}</td><td class="py-2.5 px-3">${p.assinaturaData ? `<img src="${p.assinaturaData}" alt="Assinatura" class="h-8 bg-slate-50 border rounded" />` : '<span class="text-slate-400">—</span>'}</td></tr>`).join('');
+    }
+
+    function renderOperatorsList() {
+      const box = document.getElementById('operators-list'); if (!box) return;
+      box.innerHTML = operators.map((op) => `<div class="flex items-center justify-between px-3 py-2 rounded-xl bg-slate-50 border border-slate-200 text-xs"><span class="font-bold text-tgr-navy">${escapeHtml(op.name)}</span><span class="font-mono text-slate-500">PIN: ${escapeHtml(op.pin)}</span></div>`).join('');
+    }
+
+    window.addOperatorUser = async function () {
+      const name = document.getElementById('new-op-name').value.trim(), pin = document.getElementById('new-op-pin').value.trim();
+      if (!name || pin.length < 4) { showToast('Informe nome e PIN (mín. 4 dígitos).', 'warning'); return; }
+      operators.push({ name, pin }); renderOperatorsList();
+      document.getElementById('new-op-name').value = ''; document.getElementById('new-op-pin').value = '';
+      try { await sbRest('config', { method: 'POST', query: 'on_conflict=key', body: { key: 'operatorsJson', value: JSON.stringify(operators) }, prefer: 'resolution=merge-duplicates' }); } catch (e) {}
+      showToast('Usuário adicionado!', 'success');
+    };
+
+    window.saveWebhookUrl = async function () {
+      webhookUrl = document.getElementById('gestor-webhook-url').value.trim();
+      try { await sbRest('config', { method: 'POST', query: 'on_conflict=key', body: { key: 'parcelWebhook', value: webhookUrl }, prefer: 'resolution=merge-duplicates' }); } catch (e) {}
+      showToast('Webhook salvo!', 'success');
+    };
+
+    document.getElementById('morador-busca-form').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const cod = normalizeStr(document.getElementById('m-codigo').value), torre = normalizeStr(document.getElementById('m-torre').value), apto = normalizeStr(document.getElementById('m-apto').value).replace(/^0+(?=\d)/, '');
+      const foundList = parcels.filter((p) => cod ? normalizeStr(p.codigoRetirada) === cod : ((torre || apto) && (!torre || normalizeStr(p.torre) === torre) && (!apto || normalizeStr(p.apartamento).replace(/^0+(?=\d)/, '') === apto)));
+      const resBox = document.getElementById('morador-resultado');
+      if (foundList.length === 0) { resBox.innerHTML = '<p class="text-sm font-semibold text-amber-700 text-center">Nenhuma encomenda encontrada.</p>'; return; }
+      for (const item of foundList) {
+        if (!item.visualizadoEm) {
+          item.visualizadoEm = new Date().toLocaleString('pt-BR');
+          try { await sbRest('encomendas', { method: 'PATCH', query: `id=eq.${encodeURIComponent(item.id)}`, body: { visualizado_em: item.visualizadoEm } }); } catch (err) {}
+          await registrarAuditoria('Visualização pelo Morador', item.codigoRetirada, item.unidade, item.moradorNome, `Visto em ${item.visualizadoEm}`);
+        }
+      }
+      renderGestorTable();
+      resBox.innerHTML = foundList.map((p) => `<div class="p-4 rounded-2xl border border-slate-200 bg-slate-50 text-left space-y-2"><div class="flex items-center justify-between"><span class="font-mono font-extrabold text-xl text-tgr-navy">${escapeHtml(p.codigoRetirada)}</span><span class="px-2.5 py-1 rounded-full text-xs font-bold bg-emerald-50 text-emerald-700 border border-emerald-200">${escapeHtml(p.status)}</span></div><div class="text-xs text-slate-700"><div><strong>Morador:</strong> ${escapeHtml(p.moradorNome)} • ${escapeHtml(p.unidade)}</div><div><strong>Visualizado em:</strong> ${escapeHtml(p.visualizadoEm || 'Agora')}</div></div></div>`).join('');
+    });
+
+    window.switchMode = function (mode) { ['morador', 'portaria', 'gestor'].forEach((m) => document.getElementById(`view-${m}`).classList.toggle('hidden', m !== mode)); if (mode === 'gestor') renderGestorTable(); if (mode === 'portaria') renderAuditoria(); if (window.lucide) lucide.createIcons(); };
+    window.switchPortariaTab = function (tab) { ['entrada', 'retirada', 'auditoria'].forEach((t) => { document.getElementById(`p-sub-${t}`).classList.toggle('hidden', t !== tab); document.getElementById(`p-tab-${t}`).className = t === tab ? 'px-4 py-2.5 rounded-xl text-xs sm:text-sm font-bold bg-tgr-navy text-white flex items-center gap-2' : 'px-4 py-2.5 rounded-xl text-xs sm:text-sm font-bold text-slate-600 hover:bg-slate-100 flex items-center gap-2'; }); if (tab === 'auditoria') renderAuditoria(); if (window.lucide) lucide.createIcons(); };
+    window.openAuthModal = function (target) { pendingTargetMode = target; document.getElementById('auth-modal-title').textContent = target === 'gestor' ? 'Acesso Gestor' : 'Acesso Portaria / Mensageria'; document.getElementById('auth-pin-input').value = ''; document.getElementById('auth-error').classList.add('hidden'); document.getElementById('auth-modal').classList.remove('hidden'); };
+    window.closeAuthModal = function () { document.getElementById('auth-modal').classList.add('hidden'); };
+
+    document.getElementById('auth-form').addEventListener('submit', (e) => {
+      e.preventDefault();
+      const pin = document.getElementById('auth-pin-input').value.trim();
+      if (pendingTargetMode === 'gestor' && pin === gestorPin) { activeOperator = 'Gestor'; document.getElementById('active-operator-label').textContent = 'Operador: Gestor'; closeAuthModal(); switchMode('gestor'); return; }
+      if (pendingTargetMode === 'portaria') { const op = operators.find((o) => String(o.pin) === pin); if (op || pin === gestorPin) { activeOperator = op ? op.name : 'Mensageria'; document.getElementById('active-operator-label').textContent = `Operador: ${activeOperator}`; closeAuthModal(); switchMode('portaria'); return; } }
+      document.getElementById('auth-error').classList.remove('hidden');
+    });
+
+    window.addEventListener('DOMContentLoaded', async () => {
+      if (window.lucide) lucide.createIcons();
+      await refreshAllData();
+      const cod = new URLSearchParams(window.location.search).get('codigo');
+      if (cod) { document.getElementById('m-codigo').value = cod; document.getElementById('morador-busca-form').dispatchEvent(new Event('submit')); }
+    });
+  </script>
+</body>
+</html>
