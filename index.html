@@ -241,13 +241,13 @@
               <i data-lucide="camera" class="w-4 h-4 text-tgr-cyan"></i>
               Fotografar Etiqueta
             </label>
-            <input id="label-camera-input" type="file" accept="image/*" capture="environment" class="hidden" onchange="handleLabelPhoto(event)" />
+            <input id="label-camera-input" type="file" accept="image/*" capture="environment" class="hidden" onchange="(event)" />
 
             <label for="label-gallery-input" class="cursor-pointer py-2.5 px-3 rounded-xl bg-sky-50 hover:bg-sky-100 text-tgr-navy border border-tgr-cyan/40 text-xs font-bold flex items-center justify-center gap-1.5 transition">
               <i data-lucide="image-plus" class="w-4 h-4 text-tgr-cyan"></i>
               Escolher Imagem
             </label>
-            <input id="label-gallery-input" type="file" accept="image/*" class="hidden" onchange="handleLabelPhoto(event)" />
+            <input id="label-gallery-input" type="file" accept="image/*" class="hidden" onchange="(event)" />
           </div>
 
           <div id="ocr-status-box" class="hidden rounded-xl bg-sky-50 border border-tgr-cyan/30 p-3 text-xs text-tgr-navy space-y-1">
@@ -674,8 +674,33 @@
             else if (normText.includes('breeze')) document.getElementById('parcel-torre').value = 'Torre BREEZE';
             else if (normText.includes('park')) document.getElementById('parcel-torre').value = 'Torre PARK';
 
-            const aptoMatch = text.match(/(?:apto|apartamento|ap|unid\.?)\s*[:\-]?\s*(\d{1,4})/i);
-            if (aptoMatch) document.getElementById('parcel-apto').value = aptoMatch[1].replace(/^0+(?=\d)/, '');
+            const aptoMatch = text.match(/(?:apto|apartamento|ap|unid\.?)\s*[:\-]?\s*([a-z0-9]+)/i);
+            if (aptoMatch) {
+              const aptoEl = document.getElementById('parcel-apto');
+              aptoEl.value = aptoMatch[1].replace(/^0+(?=\d)/, '');
+              aptoEl.dispatchEvent(new Event('input'));
+            }
+
+            const emailMatch = text.match(/[a-z0-9._%+-]+@[a-z0-9.-]+\.[a-z]{2,}/i);
+            if (emailMatch && !document.getElementById('parcel-email').value) {
+              document.getElementById('parcel-email').value = emailMatch[0].toLowerCase();
+            }
+
+            const phoneMatch = text.match(/(?:\+?55\s*)?(?:\(?\d{2}\)?\s*)?9?\d{4}[-\s]?\d{4}/);
+            if (phoneMatch && !document.getElementById('parcel-tel').value) {
+              document.getElementById('parcel-tel').value = phoneMatch[0].trim();
+            }
+
+            const lines = text.split(/\r?\n/).map((l) => l.trim()).filter(Boolean);
+            const candidateName = lines.find(
+              (l) =>
+                !/apto|apartamento|bloco|torre|telefone|fone|cel|@|http|www|codigo|rastreio/i.test(l) &&
+                !/\d{4,}/.test(l) &&
+                l.trim().split(/\s+/).length >= 2
+            );
+            if (candidateName && !document.getElementById('parcel-nome').value) {
+              document.getElementById('parcel-nome').value = candidateName.trim();
+            }
 
             if (/mercado\s*livre|meli/i.test(text)) document.getElementById('parcel-carrier').value = 'Mercado Livre';
             else if (/amazon/i.test(text)) document.getElementById('parcel-carrier').value = 'Amazon';
@@ -691,7 +716,6 @@
       reader.readAsDataURL(file);
       event.target.value = '';
     };
-
     document.getElementById('parcel-entry-form').addEventListener('submit', async (e) => {
       e.preventDefault();
       const torre = document.getElementById('parcel-torre').value;
